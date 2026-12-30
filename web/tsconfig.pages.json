@@ -1,0 +1,4 @@
+{
+    "extends": "./tsconfig.app.json",
+    "include": ["pages/**/*.ts", "pages/**/*.vue", "src/components/OpenvtBrand.vue"]
+}
