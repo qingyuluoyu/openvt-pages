@@ -1,0 +1,1 @@
+import{x as i}from"./index-AdoJCgfd.js";function o(t){return i.get("/notifications",{params:t})}function e(t,n){return i.post("/notifications/batch-read",{notification_ids:t||[],all:n||!1})}function r(t){return i.get("/notifications/unread-count",{params:t?{source:t}:{}})}export{o as a,e as b,r as g};

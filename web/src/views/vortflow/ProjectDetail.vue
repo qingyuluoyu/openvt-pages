@@ -5,7 +5,7 @@ import { pinyin } from "pinyin-pro";
 import {
     ArrowLeft, ArrowRight, Bug, Users, Plus,
     Trash2, FolderGit2, TerminalSquare, ExternalLink,
-    Repeat, User, Hash, Unlink,
+    Repeat, User, Hash, Unlink, FileText,
 } from "lucide-vue-next";
 import {
     getVortflowProject, getVortflowStats, getVortflowStories,
@@ -19,6 +19,7 @@ import { message } from "@openvort/vort-ui";
 import { useVortFlowStore } from "@/stores";
 import { useWorkItemCommon } from "./work-item/useWorkItemCommon";
 import * as echarts from "echarts";
+import { isPagesDemo } from "@/demo/mode";
 
 const route = useRoute();
 const router = useRouter();
@@ -261,9 +262,13 @@ const handleAddMember = async () => {
 };
 
 const handleRemoveMember = async (memberId: string) => {
-    await removeVortflowProjectMember(projectId.value, memberId);
-    const res = await getVortflowProjectMembers(projectId.value);
-    members.value = (res as any)?.items || [];
+    try {
+        await removeVortflowProjectMember(projectId.value, memberId);
+        const res = await getVortflowProjectMembers(projectId.value);
+        members.value = (res as any)?.items || [];
+    } catch (error: any) {
+        message.error(error?.response?.data?.detail || "移除成员失败");
+    }
 };
 
 const roleSortOrder: Record<string, number> = {
@@ -281,9 +286,13 @@ const toggleRoleDropdown = (memberId: string) => {
 const closeRoleDropdown = () => { roleDropdownMemberId.value = null; };
 const handleChangeRole = async (memberId: string, newRole: string) => {
     roleDropdownMemberId.value = null;
-    await updateVortflowProjectMemberRole(projectId.value, memberId, newRole);
-    const res = await getVortflowProjectMembers(projectId.value);
-    members.value = (res as any)?.items || [];
+    try {
+        await updateVortflowProjectMemberRole(projectId.value, memberId, newRole);
+        const res = await getVortflowProjectMembers(projectId.value);
+        members.value = (res as any)?.items || [];
+    } catch (error: any) {
+        message.error(error?.response?.data?.detail || "更新项目角色失败");
+    }
 };
 
 // Repo management
@@ -592,6 +601,19 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
                 </div>
+
+                <section v-if="isPagesDemo" class="bg-white rounded-xl p-6">
+                    <h3 class="text-base font-medium text-gray-800 mb-3">
+                        <FileText :size="16" class="inline mr-1" /> 项目文档
+                    </h3>
+                    <ul v-if="project.demo_documents?.length" class="space-y-2">
+                        <li v-for="doc in project.demo_documents" :key="doc.id" class="flex flex-wrap items-center gap-x-3 text-sm">
+                            <RouterLink class="text-blue-600 hover:underline" :to="'/knowledge/doc/' + doc.id">{{ doc.title }}</RouterLink>
+                            <span v-if="doc.owner_name" class="text-gray-500">维护人 {{ doc.owner_name }}</span>
+                        </li>
+                    </ul>
+                    <p v-else class="text-sm text-gray-500">在项目工作项中添加文档后，将显示在这里。</p>
+                </section>
 
                 <!-- Iterations section -->
                 <div class="bg-white rounded-xl p-6">

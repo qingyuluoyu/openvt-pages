@@ -1,8 +1,11 @@
-import { defaultStates, projectId, seed, type DemoRow } from "./fixtures";
+import { channels, plugins, statuses } from "./catalog";
+import { defaultStates, seed, type DemoRow } from "./fixtures";
 import { demoAccount } from "./mode";
 
 const storageKey = "openvt.pages.workspace.v1";
 type Snapshot = Record<string, DemoRow[]>;
+const revisionKey = "/demo/sample-revision";
+const initialRows: Snapshot = { ...seed, "/vortflow/statuses": statuses, "/admin/channels": channels, "/admin/plugins": plugins };
 export class DemoError extends Error {
     status: number;
     constructor(status: number, message: string) {
@@ -14,7 +17,16 @@ export class DemoError extends Error {
 function readSnapshot(): Snapshot {
     try {
         const snapshot = JSON.parse(localStorage.getItem(storageKey) || "{}");
-        return snapshot && typeof snapshot === "object" && !Array.isArray(snapshot) ? snapshot : {};
+        if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return {};
+        if (!Array.isArray(snapshot[revisionKey])) {
+            for (const [path, records] of Object.entries(initialRows)) {
+                if (!Array.isArray(snapshot[path])) continue;
+                const ids = new Set(snapshot[path].map((row: DemoRow) => row.id));
+                snapshot[path].push(...records.filter(row => String(row.id).startsWith("sample-") && !ids.has(row.id)));
+            }
+            snapshot[revisionKey] = [{ id: 2 }];
+        }
+        return snapshot;
     } catch {
         return {};
     }
@@ -22,12 +34,16 @@ function readSnapshot(): Snapshot {
 
 export function rows(path: string): DemoRow[] {
     const stored = readSnapshot()[path];
-    return Array.isArray(stored) ? stored : structuredClone(seed[path] || []);
+    return Array.isArray(stored) ? stored : structuredClone(initialRows[path] || []);
 }
 
 export function writeRows(path: string, records: DemoRow[]) {
+    writeCollections({ [path]: records });
+}
+
+export function writeCollections(collections: Snapshot) {
     try {
-        localStorage.setItem(storageKey, JSON.stringify({ ...readSnapshot(), [path]: records }));
+        localStorage.setItem(storageKey, JSON.stringify({ ...readSnapshot(), ...collections, [revisionKey]: [{ id: 2 }] }));
     } catch {
         throw new DemoError(507, "浏览器空间不足或禁止本地存储，修改未保存。");
     }
@@ -70,7 +86,7 @@ export function changeRow(path: string, id: string, patch: DemoRow | null) {
     return updated;
 }
 
-export function insertRow(path: string, fields: DemoRow) {
+export function makeRow(path: string, fields: DemoRow): DemoRow {
     const clean = withoutCredentials(fields) as DemoRow;
     const id = crypto.randomUUID();
     const time = new Date().toISOString();
@@ -78,10 +94,12 @@ export function insertRow(path: string, fields: DemoRow) {
     const workItemType = group === "stories" ? "story" : group.slice(0, -1);
     let defaults: DemoRow = { description: "", created_at: time, updated_at: time, owner_id: demoAccount.member_id };
     if (Object.prototype.hasOwnProperty.call(defaultStates, group) && path.startsWith("/vortflow/")) {
-        defaults = { ...defaults, type: workItemType, state: defaultStates[group]?.[0], project_id: projectId,
+        defaults = { ...defaults, owner_id: "", type: workItemType, state: defaultStates[group]?.[0], project_id: "", number: "VT-" + id.slice(0, 6).toUpperCase(),
             priority: 3, priority_score: 45, severity: 2, progress: 0, tags: [], collaborators: [], attachments: [], archived: false,
             creator_id: demoAccount.member_id, submitter_id: demoAccount.member_id, reporter_id: demoAccount.member_id };
     }
+    if (path === "/admin/members") defaults = { ...defaults, member_id: id, roles: ["member"], departments: [],
+        platform_accounts: {}, is_account: false, is_virtual: false, status: "active", avatar_url: "", posts: [] };
     if (path === "/knowledge/documents") defaults = { ...defaults, file_name: "", file_type: "QA", status: "ready", chunk_count: 1, folder_id: "", file_size: 0 };
     if (path === "/sketches") defaults = { ...defaults, page_count: 0, is_archived: false };
     if (path === "/schedules") defaults = { ...defaults, job_id: id, enabled: false, last_status: "pending", scope: "personal" };
@@ -90,7 +108,11 @@ export function insertRow(path: string, fields: DemoRow) {
         defaults = { ...defaults, session_id: id, target_type: "ai", target_id: "", title: "新对话", message_count: 0, created_at: timestamp, updated_at: timestamp };
     }
     if (path === "/reports") defaults = { ...defaults, status: "submitted", reporter_id: demoAccount.member_id, reporter_name: demoAccount.name };
-    const row = { ...defaults, ...clean, id };
+    return { ...defaults, ...clean, id };
+}
+
+export function insertRow(path: string, fields: DemoRow) {
+    const row = makeRow(path, fields);
     writeRows(path, [row, ...rows(path)]);
     return row;
 }
@@ -105,9 +127,10 @@ export function listRows(records: DemoRow[], query: URLSearchParams) {
     const projectIds = (query.get("project_ids") || query.get("project_id") || "").split(",").filter(Boolean);
     const states = (query.get("state") || "").split(",").filter(Boolean);
     const fields = ["status", "assignee_id", "owner_id", "report_type", "publication_id", "scope", "schedule_type",
-        "last_status", "parent_id", "folder_id", "case_type", "module_id", "target_type", "work_item_type", "source", "level"];
+        "last_status", "parent_id", "folder_id", "case_type", "module_id", "target_type", "work_item_type", "source", "level",
+        "iteration_id", "version_id", "creator_id", "submitter_id", "priority", "latest_result"];
     const filtered = records.filter(row => {
-        if (keyword && ![row.id, row.title, row.name, row.display_name, row.description, row.content, row.assignee_name]
+        if (keyword && ![row.id, row.number, row.title, row.name, row.display_name, row.description, row.content, row.assignee_name]
             .some(value => String(value ?? "").toLowerCase().includes(keyword))) return false;
         if (projectIds.length && !projectIds.includes(row.project_id)) return false;
         if (states.length && !states.includes(row.state)) return false;

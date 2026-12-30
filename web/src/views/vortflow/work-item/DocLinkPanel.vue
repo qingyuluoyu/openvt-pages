@@ -190,6 +190,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from "vue";
+import { useRouter } from "vue-router";
 import { message, dialog } from "@openvort/vort-ui";
 import { Dropdown, DropdownMenuItem, DropdownMenuSeparator } from "@openvort/vort-ui";
 import {
@@ -219,6 +220,7 @@ interface Props {
 
 const props = defineProps<Props>();
 const emit = defineEmits<{ countChange: [count: number] }>();
+const router = useRouter();
 
 interface LinkedDoc {
     link_id: string;
@@ -490,7 +492,7 @@ const handleMoveToFirst = async (doc: LinkedDoc) => {
 };
 
 const handleCopyLink = (doc: LinkedDoc) => {
-    const url = `${window.location.origin}/knowledge/doc/${doc.document_id}`;
+    const url = new URL(router.resolve("/knowledge/doc/" + doc.document_id).href, window.location.href).href;
     navigator.clipboard.writeText(url).then(() => message.success("链接已复制")).catch(() => message.error("复制失败"));
 };
 

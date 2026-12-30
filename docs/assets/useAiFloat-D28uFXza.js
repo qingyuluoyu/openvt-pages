@@ -1,0 +1,1 @@
+import{f as t}from"./index-AdoJCgfd.js";const o=t(""),u=typeof window<"u"?localStorage.getItem("ai-float-corner"):null,a=t(u==="tr");function i(){function e(n){o.value=n}function r(){const n=o.value;return o.value="",n}return{pendingPrompt:o,docked:a,openWithPrompt:e,consumePrompt:r}}export{i as u};

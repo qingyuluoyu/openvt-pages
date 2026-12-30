@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
     getKBDocument, updateKBDocument, reindexKBDocument,
@@ -14,6 +14,17 @@ import { message, dialog } from "@openvort/vort-ui";
 import MarkdownView from "@/components/vort-biz/editor/MarkdownView.vue";
 import VortEditor from "@/components/vort-biz/editor/VortEditor.vue";
 import { useUserStore } from "@/stores";
+import { isPagesDemo } from "@/demo/mode";
+
+interface RelatedWorkItem {
+    id: string;
+    type: "story" | "task" | "bug";
+    title: string;
+    number: string;
+    project_id: string;
+    project_name: string;
+    assignee_name: string;
+}
 
 interface DocData {
     id: string;
@@ -27,6 +38,8 @@ interface DocData {
     error_message: string;
     chunk_count: number;
     owner_id: string;
+    owner_name?: string;
+    demo_related_items?: RelatedWorkItem[];
     created_at: string;
     updated_at: string;
     git_repo_id?: string;
@@ -41,6 +54,7 @@ const userStore = useUserStore();
 const isAdmin = computed(() => userStore.isAdmin);
 const isNew = computed(() => route.params.id === "new");
 const isGitDoc = computed(() => doc.value?.file_type === "git");
+const workPaths = { story: "/vortflow/stories", task: "/vortflow/tasks", bug: "/vortflow/bugs" };
 
 const loading = ref(true);
 const doc = ref<DocData | null>(null);
@@ -93,6 +107,7 @@ const loadDoc = async () => {
     try {
         const res = await getKBDocument(route.params.id as string) as any;
         doc.value = res;
+        editing.value = false;
         displayContent.value = res.content || "";
         branchNotFound.value = false;
 
@@ -179,6 +194,7 @@ const handleSave = async () => {
         doc.value.title = editForm.value.title;
         doc.value.content = editForm.value.content;
         doc.value.file_size = new Blob([editForm.value.content]).size;
+        if (isPagesDemo && typeof res.chunk_count === "number") doc.value.chunk_count = res.chunk_count;
         editing.value = false;
         message.success(res.reindexing ? "保存成功，正在重新索引" : "保存成功");
     } catch (e: any) {
@@ -192,7 +208,7 @@ const handleReindex = async () => {
     if (!doc.value) return;
     try {
         await reindexKBDocument(doc.value.id);
-        message.success("已开始重新索引");
+        message.success(isPagesDemo ? "已更新本地索引" : "已开始重新索引");
         loadDoc();
     } catch (e: any) {
         message.error(e?.response?.data?.detail || "重新索引失败");
@@ -203,7 +219,8 @@ const handleDelete = () => {
     if (!doc.value) return;
     dialog.confirm({
         title: "确认删除",
-        content: `确定删除文档「${doc.value.title}」？此操作将同时删除所有关联的分块和向量数据，不可撤销。`,
+        content: isPagesDemo ? `确定删除文档「${doc.value.title}」及其工作项关联？`
+            : `确定删除文档「${doc.value.title}」？此操作将同时删除所有关联的分块和向量数据，不可撤销。`,
         onOk: async () => {
             try {
                 await deleteKBDocument(doc.value!.id);
@@ -230,7 +247,7 @@ const goBack = () => {
 };
 
 const copyShareLink = () => {
-    const url = window.location.origin + route.fullPath;
+    const url = new URL(router.resolve(route.fullPath).href, window.location.href).href;
     const textarea = document.createElement("textarea");
     textarea.value = url;
     textarea.style.cssText = "position:fixed;opacity:0";
@@ -245,7 +262,7 @@ const copyShareLink = () => {
     document.body.removeChild(textarea);
 };
 
-onMounted(loadDoc);
+watch(() => route.params.id, loadDoc, { immediate: true });
 </script>
 
 <template>
@@ -338,6 +355,7 @@ onMounted(loadDoc);
                         <AlertCircle :size="14" class="text-red-400 cursor-help" />
                     </VortTooltip>
                     <span>更新于 {{ formatTime(doc.updated_at) }}</span>
+                    <span v-if="isPagesDemo && doc.owner_name">维护人 {{ doc.owner_name }}</span>
                 </div>
 
                 <div class="border-t border-gray-100" />
@@ -361,6 +379,20 @@ onMounted(loadDoc);
                         <MarkdownView :content="doc.content" />
                     </template>
                 </div>
+                <section v-if="isPagesDemo && doc.demo_related_items?.length" class="border-t border-gray-100 px-6 py-4">
+                    <h3 class="text-sm font-medium text-gray-800 mb-2">关联工作项</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li v-for="item in doc.demo_related_items" :key="item.id" class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <RouterLink class="text-blue-600 hover:underline" :to="{ path: workPaths[item.type], query: { action: 'detail', id: item.id, tab: item.type, project_id: item.project_id || undefined } }">
+                                {{ item.number }} {{ item.title }}
+                            </RouterLink>
+                            <RouterLink v-if="item.project_name" class="text-gray-600 hover:underline" :to="'/vortflow/projects/' + item.project_id">
+                                {{ item.project_name }}
+                            </RouterLink>
+                            <span v-if="item.assignee_name" class="text-gray-500">负责人 {{ item.assignee_name }}</span>
+                        </li>
+                    </ul>
+                </section>
             </div>
         </template>
     </div>

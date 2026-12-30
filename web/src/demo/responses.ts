@@ -1,7 +1,9 @@
-import { channels, localSkills, plugins, previewMarkup, profile, settings, staticReads, statuses } from "./catalog";
+import { channels, localSkills, plugins, previewMarkup, profile, settings, staticReads } from "./catalog";
 import { defaultStates, demoDate, iterationId, projectId, seed, versionId, type DemoRow } from "./fixtures";
 import { demoAccount, demoToken } from "./mode";
 import { changeRow, DemoError, findRow, insertRow, listRows, readRow, rows, writeRows, withoutCredentials } from "./repository";
+import { createWorkspaceProject, deleteWorkspaceRows, documentWorkItems, memberLabel, projectDocuments, updateWorkspaceProject, workLists, workspaceFields, workspaceResponse } from "./workspace";
+import { plans, testPlanResponse, testPlanSummary } from "./test-plans";
 
 const listFields: Record<string, string> = {
     "/admin/members": "members", "/admin/departments": "departments", "/admin/channels": "channels",
@@ -11,8 +13,8 @@ const listFields: Record<string, string> = {
     "/posts": "posts", "/reports/publications": "publications", "/work-assignments": "assignments",
 };
 const rawLists = new Set(["/admin/models", "/admin/webhooks", "/admin/agents"]);
-const editableLists = new Set([...Object.keys(seed), "/vortflow/views", "/vortflow/statuses", "/reports/reaction-phrases", "/vortflow/test-reports"]);
-const workLists = ["/vortflow/stories", "/vortflow/tasks", "/vortflow/bugs"];
+const editableLists = new Set(Object.keys(seed).filter(path => !path.startsWith("/demo/") && !path.endsWith("-links"))
+    .concat("/vortflow/views", "/vortflow/statuses", "/reports/reaction-phrases"));
 const storeReplies = new Map<string, string>();
 const workspaceSettings = "/demo/settings";
 const workspaceProfile = "/demo/profile";
@@ -33,28 +35,27 @@ function summary(data: DemoRow[], terminal: string[]) {
 
 function projectRecord(row: DemoRow) {
     const [stories, tasks, bugs] = workLists.map(path => rows(path).filter(item => item.project_id === row.id && !item.archived).length);
-    return { ...row, story_count: stories, task_count: tasks, bug_count: bugs };
-}
-
-function defaultDemoValue(path: string) {
-    if (path === "/admin/channels") return channels;
-    if (path === "/admin/plugins") return plugins;
-    if (path === "/vortflow/statuses") return statuses;
-    return rows(path);
+    return { ...row, owner_name: memberLabel(row.owner_id), story_count: stories, task_count: tasks, bug_count: bugs };
 }
 
 function publicRow(path: string, entry: DemoRow): DemoRow {
     if (path === "/vortflow/projects") return projectRecord(entry);
-    if (!workLists.includes(path)) return entry;
-    const owner = findRow("/admin/members", String(entry.assignee_id || ""));
+    if (path === plans) entry = testPlanSummary(entry);
+    if (!workLists.includes(path) && path !== "/vortflow/work-items") {
+        if (entry.owner_id || entry.maintainer_id) return { ...entry, owner_name: memberLabel(entry.owner_id), maintainer_name: memberLabel(entry.maintainer_id) };
+        return entry;
+    }
+    const ownerId = entry.assignee_id === undefined ? entry.owner_id || "" : entry.assignee_id || "";
+    const ownerName = memberLabel(ownerId);
     const project = findRow("/vortflow/projects", String(entry.project_id || ""));
     return {
-        ...entry, assignee_name: owner?.name || entry.assignee_name || "", owner_name: owner?.name || entry.owner_name || "",
-        owner_id: entry.assignee_id || entry.owner_id || "", project_name: project?.name || "",
+        ...entry, assignee_name: ownerName, owner_name: ownerName, owner_id: ownerId, project_name: project?.name || "",
+        iteration_name: findRow("/vortflow/iterations", entry.iteration_id)?.name || "",
+        version_name: findRow("/vortflow/versions", entry.version_id)?.name || "",
     };
 }
 
-function listResponse(path: string, query: URLSearchParams, records = defaultDemoValue(path)) {
+function listResponse(path: string, query: URLSearchParams, records = rows(path)) {
     const { entries, total, page, size } = listRows(records.map(row => publicRow(path, row)), query);
     if (rawLists.has(path)) return entries;
     return { [listFields[path] || "items"]: entries, total, page, size, page_size: size };
@@ -135,6 +136,11 @@ function getExtended(path: string, query: URLSearchParams) {
     }
     if (path === "/members/simple" || path === "/chat/members") return listResponse("/admin/members", query);
     if (path === "/admin/contacts") return { contacts: rows("/admin/members") };
+    if (path === "/admin/members/roles/list") {
+        const roles = (staticReads[path] as { roles: DemoRow[] }).roles;
+        const records = rows("/admin/members");
+        return { roles: roles.map(role => ({ ...role, member_count: records.filter(row => row.roles?.includes(role.name)).length })) };
+    }
     if (path === "/admin/schedules") return listResponse("/schedules", query);
     if (path === "/schedules/executors") return { executors: rows("/admin/members").filter(row => row.is_virtual) };
     if (path === "/reports/my-publications") return { publications: rows("/reports/publications") };
@@ -144,7 +150,15 @@ function getExtended(path: string, query: URLSearchParams) {
         return { document_count: docs.length, ready_count: docs.length, chunk_count: docs.length, embedding_available: false };
     }
     if (path === "/cert/stats") return { total: rows("/cert/domains").length, ok: 1, warning: 0, expired: 0, error: 0, unchecked: 0 };
-    if (path === "/vortgit/code-tasks/stats") return { total: rows("/vortgit/code-tasks").length, success: 1, failed: 0, running: 0, success_rate: 100, active_repos: 1, this_week: 1 };
+    if (path === "/vortgit/code-tasks/stats") {
+        const tasks = rows("/vortgit/code-tasks");
+        const count = (status: string) => tasks.filter(row => row.status === status).length;
+        const success = count("success");
+        return { total: tasks.length, success, failed: count("failed"), running: count("running"),
+            success_rate: tasks.length ? Math.round(success * 100 / tasks.length) : 0,
+            active_repos: new Set(tasks.map(row => row.repo_id).filter(Boolean)).size,
+            this_week: tasks.filter(row => Date.parse(row.created_at) >= Date.now() - 7 * 86_400_000).length };
+    }
     if (path === "/notifications/unread-count") return { count: rows("/notifications").filter(row => row.status === "pending").length };
     if (path === "/admin/marketplace/search") {
         const matching = localSkills.filter(item => !query.get("type") || item.type === query.get("type"));
@@ -171,20 +185,19 @@ function nestedResponse(method: string, path: string, query: URLSearchParams, da
         const table = "/vortflow/" + group;
         const entry = readRow(table, id);
         if (method === "GET" && action === "transitions") return { current: entry.state, transitions: defaultStates[group] || [] };
-        if (method === "POST" && action === "copy") return insertRow(table, { ...entry, title: entry.title + "（副本）" });
+        if (method === "POST" && action === "copy") {
+            const { id: _id, number: _number, code: _code, created_at: _createdAt, updated_at: _updatedAt, ...fields } = entry;
+            return publicRow(table, insertRow(table, { ...fields, title: entry.title + "（副本）" }));
+        }
         if (method === "POST" && action === "transition") return changeRow(table, id, { state: data.target_state });
         if (method === "POST" && action === "reorder") return changeRow(table, id, { sort_order: data.sort_order });
     }
-    const project = /^\/vortflow\/projects\/([^/]+)\/(star|members)$/.exec(path);
+    const project = /^\/vortflow\/projects\/([^/]+)\/star$/.exec(path);
     if (project) {
         const projectKey = project[1]!;
-        if (project[2] === "star" && ["PUT", "DELETE"].includes(method)) {
+        if (["PUT", "DELETE"].includes(method)) {
             changeRow("/vortflow/projects", projectKey, { is_starred: method === "PUT" });
             return { ok: true, is_starred: method === "PUT" };
-        }
-        if (method === "GET") {
-            const items = rows("/admin/members").map(row => ({ ...row, member_id: row.id, member_name: row.name, role: "member" }));
-            return { items, members: items };
         }
     }
     const linkedWork = /^\/vortflow\/(iterations|versions)\/([^/]+)\/(stories|tasks|bugs)(?:\/([^/]+))?$/.exec(path);
@@ -195,9 +208,6 @@ function nestedResponse(method: string, path: string, query: URLSearchParams, da
         const id = linkedWork[4] || data.story_id || data.task_id || data.bug_id;
         if (id && ["POST", "DELETE"].includes(method)) return changeRow(table, id, { [field]: method === "POST" ? linkedWork[2] : "" });
     }
-    const comment = /^\/vortflow\/comments\/([^/]+)\/([^/]+)$/.exec(path);
-    if (comment && method === "GET") return listResponse(path, query);
-    if (comment && method === "POST") return insertRow(path, { ...data, author_id: demoAccount.member_id, author_name: demoAccount.name });
     const sketch = /^\/sketches\/([^/]+)\/pages(?:\/([^/]+))?$/.exec(path);
     if (sketch) {
         const table = "/demo/sketches/" + sketch[1];
@@ -231,11 +241,6 @@ function nestedResponse(method: string, path: string, query: URLSearchParams, da
     if (/^\/jenkins\/instances\/[^/]+\/(executors|queue|system|credential)$/.test(path)) return { items: [], executors: [], queue: [], offline: true, configured: false };
     if (/^\/vortgit\/repos\/[^/]+\/branches$/.test(path)) return { items: [{ name: "main", is_default: true }], branches: [{ name: "main", is_default: true }] };
     if (/^\/vortgit\/repos\/[^/]+\/(tree|commits|members)$/.test(path)) return { items: [], members: [], commits: [], total: 0 };
-    if (/^\/vortflow\/test-plans\/[^/]+\/cases$/.test(path)) {
-        const item = findRow("/vortflow/test-cases", "test-case");
-        const items = item ? [{ ...item, id: "plan-case", case_id: item.id, case_title: item.title, status: "pending" }] : [];
-        return { total: items.length, items };
-    }
     if (/^\/vortflow\/(iterations\/[^/]+\/health|activity\/.+|test-plans\/.+\/(?:reviews|history|executions|available-prs))$/.test(path)) {
         return { items: [], total: 0, status: "healthy", health: "healthy" };
     }
@@ -249,12 +254,13 @@ function nestedResponse(method: string, path: string, query: URLSearchParams, da
 export async function demoResponse(method: string, path: string, query: URLSearchParams, body: unknown): Promise<unknown> {
     let data: DemoRow = body && typeof body === "object" && !Array.isArray(body) ? body as DemoRow : {};
     if (body instanceof FormData) {
-        if (path !== "/knowledge/documents") throw new DemoError(501, "公开演示不上传此类文件。");
+        if (path !== "/knowledge/documents" && path !== "/vortflow/document-links/with-upload") throw new DemoError(501, "此类文件需要服务器处理。");
         const file = body.get("file");
-        if (!(file instanceof File) || file.size > 256_000 || !/\.(?:md|txt)$/i.test(file.name)) {
+        if (!(file instanceof File) || file.size > 256_000 || !/\.(?:md|markdown|txt|text)$/i.test(file.name)) {
             throw new DemoError(400, "本地演示支持 250 KB 以内的 Markdown 或文本文件。");
         }
         data = { title: String(body.get("title") || file.name), folder_id: String(body.get("folder_id") || ""),
+            entity_type: String(body.get("entity_type") || ""), entity_id: String(body.get("entity_id") || ""),
             file_name: file.name, file_size: file.size, content: await file.text(), file_type: "markdown" };
     }
     if (method === "POST" && path === "/auth/demo-login") return { token: demoToken, user: { ...profile, ...rows(workspaceProfile)[0] }, must_change_password: false };
@@ -266,9 +272,9 @@ export async function demoResponse(method: string, path: string, query: URLSearc
         if (result !== undefined) return result;
     }
     if (method === "GET") {
-        if (Object.prototype.hasOwnProperty.call(staticReads, path)) return staticReads[path];
         const extra = getExtended(path, query);
         if (extra !== undefined) return extra;
+        if (Object.prototype.hasOwnProperty.call(staticReads, path)) return staticReads[path];
     }
     if (method === "POST" && path === "/notifications/batch-read") {
         const selected = Array.isArray(data.notification_ids) ? data.notification_ids : [];
@@ -276,7 +282,7 @@ export async function demoResponse(method: string, path: string, query: URLSearc
         writeRows("/notifications", notifications.map(row => data.all || selected.includes(row.id) ? { ...row, status: "read" } : row));
         return { success: true };
     }
-    if (method === "POST" && path === "/knowledge/documents/text") return insertRow("/knowledge/documents", data);
+    if (method === "POST" && path === "/knowledge/documents/text") return insertRow("/knowledge/documents", workspaceFields("/knowledge/documents", data));
     if (method === "POST" && path === "/vortgit/code-tasks/batch-delete") {
         const ids = Array.isArray(data.ids) ? data.ids : [];
         const current = rows("/vortgit/code-tasks");
@@ -287,30 +293,41 @@ export async function demoResponse(method: string, path: string, query: URLSearc
     if (method === "POST" && path === "/knowledge/search") {
         const keywords = new URLSearchParams({ q: String(data.query || "") });
         const matches = listRows(rows("/knowledge/documents"), keywords).entries;
-        return { results: matches.map(row => ({ ...row, document_id: row.id, text: row.content, score: 1 })) };
+        const limit = Math.max(1, Math.min(50, Number(data.top_k) || 5));
+        return { items: matches.slice(0, limit).map(row => ({ ...row, document_id: row.id, document_title: row.title, score: 1 })) };
     }
+    const workspace = workspaceResponse(method, path, query, data);
+    if (workspace !== undefined) return workspace;
+    const testing = testPlanResponse(method, path, query, data);
+    if (testing !== undefined) return testing;
     const nested = nestedResponse(method, path, query, data);
     if (nested !== undefined) return nested;
     if (path === "/admin/schedules" || path.startsWith("/admin/schedules/")) path = path.replace("/admin/schedules", "/schedules");
     if (editableLists.has(path) || Object.prototype.hasOwnProperty.call(listFields, path)) {
-        if (method === "GET") {
-            const records = path === "/vortflow/statuses" && !rows(path).length ? statuses : defaultDemoValue(path);
-            return listResponse(path, query, records);
+        if (method === "GET") return listResponse(path, query);
+        if (method === "POST" && path === "/vortflow/projects") return createWorkspaceProject(data);
+        if (method === "POST" && editableLists.has(path) && !["/chat/messages", "/notifications"].includes(path)) {
+            const created = publicRow(path, insertRow(path, workspaceFields(path, data)));
+            return path === "/admin/members" ? { ...created, member_id: created.id, success: true } : created;
         }
-        if (method === "POST" && editableLists.has(path) && !["/chat/messages", "/notifications"].includes(path)) return insertRow(path, data);
     }
     const slash = path.lastIndexOf("/");
     const collection = path.slice(0, slash);
     const id = path.slice(slash + 1);
     if (editableLists.has(collection)) {
         if (!id || id === "new") throw new DemoError(404, "该演示记录不存在。");
-        if (method === "GET") return publicRow(collection, readRow(collection, id));
-        if (method === "PUT" || method === "PATCH") return publicRow(collection, changeRow(collection, id, data));
-        if (method === "DELETE") {
-            if (id === demoAccount.member_id) throw new DemoError(403, "请保留用于进入站点的演示账号。");
-            return changeRow(collection, id, null);
+        if (method === "GET") {
+            const entry = publicRow(collection, readRow(collection, id));
+            if (collection === "/vortflow/projects") return { ...entry, demo_documents: projectDocuments(entry.id) };
+            if (collection === "/knowledge/documents") return { ...entry, demo_related_items: documentWorkItems(entry.id) };
+            return entry;
         }
+        if (method === "PUT" || method === "PATCH") {
+            if (collection === "/vortflow/projects") return publicRow(collection, updateWorkspaceProject(id, data));
+            const updated = publicRow(collection, changeRow(collection, id, workspaceFields(collection, data, id)));
+            return collection === "/admin/members" ? { ...updated, success: true } : updated;
+        }
+        if (method === "DELETE") return deleteWorkspaceRows(collection, [id]);
     }
-    if (method === "GET" && /^\/vortflow\/(?:document-links|test-case-links|work-item-links)$/.test(path)) return { items: [], total: 0 };
     throw new DemoError(501, "该操作需要实际服务，公开演示仅使用浏览器本地数据。");
 }
