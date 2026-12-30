@@ -1,0 +1,1 @@
+import{x as o}from"./index-w-pJ7ako.js";function r(e){const t=new FormData;return t.append("file",e),o.post("/uploads/editor/image",t,{headers:{"Content-Type":"multipart/form-data"},timeout:3e4})}export{r as uploadEditorImage};

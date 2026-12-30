@@ -1,15 +1,14 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
-import vue from "@vitejs/plugin-vue";
-import tailwindcss from "@tailwindcss/vite";
+import { defineConfig, mergeConfig } from "vite";
+import appConfig from "./vite.config";
 
-export default defineConfig({
-    root: fileURLToPath(new URL("./pages", import.meta.url)),
+export default defineConfig(mergeConfig(appConfig, {
     base: "./",
-    publicDir: false,
-    plugins: [vue(), tailwindcss()],
+    define: {
+        "import.meta.env.VITE_OPENVT_PAGES": JSON.stringify("1"),
+    },
     build: {
         outDir: fileURLToPath(new URL("./dist-pages", import.meta.url)),
         emptyOutDir: true,
     },
-});
+}));

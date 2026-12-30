@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { logoUrl } from "@/demo/mode";
+
 withDefaults(defineProps<{ compact?: boolean; iconUrl?: string }>(), {
-    iconUrl: "/logo.png",
+    iconUrl: logoUrl,
 });
 </script>
 
