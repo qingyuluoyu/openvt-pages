@@ -169,7 +169,7 @@ async function handleDelete(sessionId: string) {
                 total.value = Math.max(0, total.value - 1);
                 emitSessionsLoaded();
                 if (props.currentSessionId === sessionId) {
-                    if (sessions.value.length > 0) {
+                    if (sessions.value[0]) {
                         emit("switch", sessions.value[0].session_id);
                     } else {
                         emit("new-session");
@@ -214,7 +214,7 @@ async function handleBatchDelete() {
                 total.value = Math.max(0, total.value - count);
                 emitSessionsLoaded();
                 if (deleted.has(props.currentSessionId)) {
-                    if (sessions.value.length > 0) emit("switch", sessions.value[0].session_id);
+                    if (sessions.value[0]) emit("switch", sessions.value[0].session_id);
                     else emit("new-session");
                 }
                 selectedSessionIds.value = [];

@@ -98,7 +98,7 @@ const drawerLoading = ref(false);
 const saving = ref(false);
 const currentPlugin = ref<string>("");
 const configSchema = ref<ConfigField[]>([]);
-const configForm = ref<Record<string, string>>({});
+const configForm = ref<Record<string, string | boolean | number>>({});
 
 // Detail drawer
 const detailOpen = ref(false);
@@ -489,12 +489,12 @@ onMounted(loadPlugins);
                     >
                         <VortInputPassword
                             v-if="field.secret"
-                            v-model="configForm[field.key]"
+                            :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')"
                             :placeholder="field.placeholder"
                         />
                         <VortSelect
                             v-else-if="field.type === 'select' && field.options"
-                            v-model="configForm[field.key]"
+                            :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')"
                             :placeholder="field.placeholder"
                         >
                             <VortSelectOption v-for="opt in field.options" :key="opt.value" :value="opt.value">{{ opt.label }}</VortSelectOption>
@@ -502,11 +502,11 @@ onMounted(loadPlugins);
                         <VortSwitch
                             v-else-if="field.type === 'boolean'"
                             :checked="configForm[field.key] === true || configForm[field.key] === 'true'"
-                            @update:checked="configForm[field.key] = $event"
+                            @update:checked="configForm[field.key] = $event === true"
                         />
                         <VortInput
                             v-else
-                            v-model="configForm[field.key]"
+                            :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')"
                             :placeholder="field.placeholder"
                         />
                     </VortFormItem>
@@ -620,12 +620,12 @@ onMounted(loadPlugins);
                         <div v-if="detailTab === 'config' && detailData.config_schema?.length">
                             <vort-form label-width="140px">
                                 <vort-form-item v-for="field in configSchema" :key="field.key" :label="field.label" :required="field.required">
-                                    <vort-input-password v-if="field.secret" v-model="configForm[field.key]" :placeholder="field.placeholder" />
-                                    <vort-select v-else-if="field.type === 'select' && field.options" v-model="configForm[field.key]" :placeholder="field.placeholder">
+                                    <vort-input-password v-if="field.secret" :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')" :placeholder="field.placeholder" />
+                                    <vort-select v-else-if="field.type === 'select' && field.options" :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')" :placeholder="field.placeholder">
                                         <vort-select-option v-for="opt in field.options" :key="opt.value" :value="opt.value">{{ opt.label }}</vort-select-option>
                                     </vort-select>
-                                    <VortSwitch v-else-if="field.type === 'boolean'" :checked="configForm[field.key] === true || configForm[field.key] === 'true'" @update:checked="configForm[field.key] = $event" />
-                                    <vort-input v-else v-model="configForm[field.key]" :placeholder="field.placeholder" />
+                                    <VortSwitch v-else-if="field.type === 'boolean'" :checked="configForm[field.key] === true || configForm[field.key] === 'true'" @update:checked="configForm[field.key] = $event === true" />
+                                    <vort-input v-else :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')" :placeholder="field.placeholder" />
                                 </vort-form-item>
                             </vort-form>
                             <div class="flex justify-end mt-4">

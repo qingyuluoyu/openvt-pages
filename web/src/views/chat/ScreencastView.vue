@@ -76,7 +76,7 @@ function connect() {
 
 let canvasInited = false;
 
-function renderFrame(data: Uint8Array) {
+function renderFrame(data: Uint8Array<ArrayBuffer>) {
     const canvas = canvasRef.value;
     if (!canvas) return;
 

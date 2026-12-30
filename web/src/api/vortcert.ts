@@ -104,8 +104,19 @@ export function checkSingleDomain(domainId: string) {
 }
 
 // 在线探测：连接目标服务器 443 端口抓取实际部署的证书（独立于域名主状态）
+export interface ProbeResult {
+    domain: string;
+    status: string;
+    expires_at: string | null;
+    days_remaining: number | null;
+    issuer: string;
+    error_message: string;
+    san_list?: string[];
+    probe_target?: string;
+}
+
 export function probeSingleDomain(domainId: string) {
-    return request.post(`/cert/probe/${domainId}`, undefined, { timeout: CHECK_ONE_TIMEOUT });
+    return request.post<unknown, ProbeResult>(`/cert/probe/${domainId}`, undefined, { timeout: CHECK_ONE_TIMEOUT });
 }
 
 export function getCertCheckLogs(params?: {

@@ -3,7 +3,6 @@ import { ref, watch, computed } from "vue";
 import { Dialog } from "@openvort/vort-ui";
 import { message } from "@openvort/vort-ui";
 import { createCertDomain, updateCertDomain, getCertDnsProviders } from "@/api";
-import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 
 const props = defineProps<{
@@ -28,11 +27,9 @@ const form = ref({
     dns_provider_id: "",
 });
 
-const rules = toTypedSchema(
-    z.object({
-        domain: z.string().min(1, "请输入域名"),
-    })
-);
+const rules = z.object({
+    domain: z.string().min(1, "请输入域名"),
+});
 
 const isEdit = !!props.editData;
 

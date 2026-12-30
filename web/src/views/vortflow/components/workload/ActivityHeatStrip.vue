@@ -37,7 +37,7 @@ const cells = computed(() => {
     return props.values.map((v, i) => {
         let level = 0;
         for (let t = 0; t < props.thresholds.length; t++) {
-            if (v >= props.thresholds[t]) level = t + 1;
+            if (v >= (props.thresholds[t] ?? Infinity)) level = t + 1;
         }
         const fallback = props.colors[props.colors.length - 1];
         return {

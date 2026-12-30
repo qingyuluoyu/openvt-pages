@@ -678,7 +678,7 @@ onMounted(async () => {
             const lastSessionId = localStorage.getItem('chat-last-session-id');
             if (lastSessionId && sessions.value.some(s => s.session_id === lastSessionId)) {
                 await switchSession(lastSessionId);
-            } else if (sessions.value.length > 0) {
+            } else if (sessions.value[0]) {
                 await switchSession(sessions.value[0].session_id);
             }
         }
@@ -778,9 +778,9 @@ defineExpose({ currentSessionId, inputText, handleReset, switchSession, handleNe
                             <h2 :class="[embedded ? 'text-xs' : 'text-base', 'min-w-0 truncate font-medium text-gray-800']">{{ activeContact?.name }}</h2>
                             <span v-if="activeContact?.position" :class="[embedded ? 'ml-1.5 text-[10px]' : 'ml-2 text-xs', 'min-w-0 truncate text-gray-400']">{{ activeContact.position }}</span>
                             <AiEmployeeBadge v-if="activeContact?.is_virtual" :class="[embedded ? 'ml-1 scale-90' : 'ml-1.5', 'flex-shrink-0']" />
-                            <VortTooltip v-if="activeContact?.remote_node_id" :overlay-class-name="embeddedOverlayClass" :title="['online', 'running'].includes(activeContact.remote_node_status) ? '工作节点在线' : ['offline', 'stopped', 'error'].includes(activeContact.remote_node_status) ? '工作节点离线' : '工作节点状态未知'">
+                            <VortTooltip v-if="activeContact?.remote_node_id" :overlay-class-name="embeddedOverlayClass" :title="['online', 'running'].includes(activeContact.remote_node_status || '') ? '工作节点在线' : ['offline', 'stopped', 'error'].includes(activeContact.remote_node_status || '') ? '工作节点离线' : '工作节点状态未知'">
                                 <span class="inline-block w-2 h-2 rounded-full ml-1.5 flex-shrink-0"
-                                    :class="['online', 'running'].includes(activeContact.remote_node_status) ? 'bg-green-500' : ['offline', 'stopped', 'error'].includes(activeContact.remote_node_status) ? 'bg-red-400' : 'bg-gray-300'" />
+                                    :class="['online', 'running'].includes(activeContact.remote_node_status || '') ? 'bg-green-500' : ['offline', 'stopped', 'error'].includes(activeContact.remote_node_status || '') ? 'bg-red-400' : 'bg-gray-300'" />
                             </VortTooltip>
                         </div>
                     </template>
@@ -1014,7 +1014,7 @@ defineExpose({ currentSessionId, inputText, handleReset, switchSession, handleNe
                             <WorkspaceViewer
                                 v-if="msg.toolCalls?.some(t => t.name.startsWith('node_'))"
                                 :node-id="activeContact?.remote_node_id"
-                                :is-working="msg.streaming && getStreamPhase(msg) === 'tool_running'"
+                                :is-working="!!msg.streaming && getStreamPhase(msg) === 'tool_running'"
                                 :terminal-output="getAccumulatedOutput(msg)"
                                 :recent-files="getRecentFileChanges(msg)"
                                 :has-browser="msg.toolCalls?.some(t => t.name === 'node_browse')"
@@ -1052,7 +1052,7 @@ defineExpose({ currentSessionId, inputText, handleReset, switchSession, handleNe
                                 </div>
                             </div>
                             <!-- "正在思考..."指示器: tool_result 后等待下一轮 LLM -->
-                            <div v-if="msg.streaming && getStreamPhase(msg) === 'thinking' && msg.toolCalls?.length && !msg.content" class="flex items-center gap-1.5 px-2 py-1.5 text-xs text-gray-400 mb-1">
+                            <div v-if="!!msg.streaming && getStreamPhase(msg) === 'thinking' && msg.toolCalls?.length && !msg.content" class="flex items-center gap-1.5 px-2 py-1.5 text-xs text-gray-400 mb-1">
                                 <Loader2 :size="12" class="animate-spin" />
                                 正在思考...
                             </div>

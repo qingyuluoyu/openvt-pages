@@ -6,6 +6,7 @@ import {
     getCertDnsProviders,
     checkSingleDomain,
     probeSingleDomain,
+    type ProbeResult,
 } from "@/api";
 import { useCrudPage } from "@/hooks";
 import { message } from "@openvort/vort-ui";
@@ -35,17 +36,6 @@ interface FilterParams {
     keyword: string;
     label: string;
     status: string;
-}
-
-interface ProbeResult {
-    domain: string;
-    status: string;
-    expires_at: string | null;
-    days_remaining: number | null;
-    issuer: string;
-    error_message: string;
-    san_list?: string[];
-    probe_target?: string;
 }
 
 const dnsProviders = ref<any[]>([]);
@@ -131,7 +121,7 @@ const handleProbe = async (row: DomainItem) => {
     probeLoading.value = true;
     probeDialogOpen.value = true;
     try {
-        const res = await probeSingleDomain(row.id) as ProbeResult;
+        const res = await probeSingleDomain(row.id);
         probeResult.value = res;
     } catch (e: any) {
         const detail = e?.response?.data?.detail;

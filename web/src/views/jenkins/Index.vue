@@ -112,7 +112,7 @@
                         </p>
                         <div class="flex items-center justify-center gap-3">
                             <VortButton @click="credentialDialogOpen = true">重新配置凭证</VortButton>
-                            <VortButton variant="outline" @click="loadInstanceData(false)">重试</VortButton>
+                            <VortButton variant="default" @click="loadInstanceData(false)">重试</VortButton>
                         </div>
                     </div>
                 </div>

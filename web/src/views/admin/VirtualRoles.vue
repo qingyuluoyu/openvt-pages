@@ -47,14 +47,21 @@ const submitting = ref(false);
 async function loadRoles() {
     loading.value = true;
     try {
-        const res: any = await getVirtualRoles();
+        const res: any = await getVirtualRoles(undefined, pagination.value.current, pagination.value.pageSize);
         posts.value = res.posts || [];
+        pagination.value.total = res.total ?? posts.value.length;
     } catch (e) {
         console.error("加载角色列表失败", e);
         message.error("加载角色列表失败");
     } finally {
         loading.value = false;
     }
+}
+
+function handlePageChange(next: { current?: number; pageSize?: number }) {
+    pagination.value.current = next.current ?? 1;
+    pagination.value.pageSize = next.pageSize ?? pagination.value.pageSize;
+    void loadRoles();
 }
 
 // 新增

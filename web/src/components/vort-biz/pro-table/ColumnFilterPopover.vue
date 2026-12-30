@@ -300,7 +300,7 @@ const handleClear = () => {
                                     :style="{ background: opt.avatarBg || '#94a3b8' }"
                                 >
                                     {{ opt.avatarLabel }}
-                                    <img v-if="opt.avatarUrl" :src="opt.avatarUrl" class="enum-avatar-img absolute inset-0" @error="$event.target.style.display = 'none'" />
+                                    <img v-if="opt.avatarUrl" :src="opt.avatarUrl" class="enum-avatar-img absolute inset-0" @error="($event.currentTarget as HTMLImageElement).style.display = 'none'" />
                                 </span>
                                 <span v-else-if="opt.icon" class="enum-icon" :class="opt.iconClass"><StatusIcon :name="opt.icon" :size="14" /></span>
                                 <span class="enum-label">{{ opt.label }}</span>

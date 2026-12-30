@@ -47,7 +47,7 @@ watch(() => props.open, async (val) => {
         try {
             const res = await getCertCertificates({ domain_id: props.domainId, page_size: 50 }) as any;
             certs.value = res.items || [];
-            if (certs.value.length > 0) {
+            if (certs.value[0]) {
                 await loadDetail(certs.value[0].id);
             }
         } catch {
@@ -116,7 +116,7 @@ const handleDelete = async () => {
         await deleteCertificate(selectedCert.value.id);
         message.success("证书已删除");
         certs.value = certs.value.filter(c => c.id !== selectedCert.value!.id);
-        if (certs.value.length > 0) {
+        if (certs.value[0]) {
             await loadDetail(certs.value[0].id);
         } else {
             selectedCert.value = null;
@@ -147,7 +147,7 @@ const handleDelete = async () => {
                     <vort-select
                         :model-value="selectedCert?.id"
                         class="w-full"
-                        @change="(v: string) => loadDetail(v)"
+                        @change="value => { if (typeof value === 'string') loadDetail(value); }"
                     >
                         <vort-select-option v-for="c in certs" :key="c.id" :value="c.id">
                             {{ c.domain }} ({{ c.cert_type === 'wildcard' ? '通配符' : '单域名' }}) — {{ c.issued_at ? dayjs(c.issued_at).format('YYYY-MM-DD') : '未知' }}

@@ -61,7 +61,7 @@ const streamingSummary = computed(() => {
     if (!generating.value || !streamingHtml.value) return "";
     const raw = streamingHtml.value;
     const match = raw.match(/^SUMMARY:\s*(.+?)(?:\n|$)/);
-    return match ? match[1].trim() : "";
+    return match?.[1]?.trim() ?? "";
 });
 
 const inputText = ref("");
@@ -226,7 +226,7 @@ async function handleDeletePage(page: PageItem) {
         if (currentPageId.value === page.id) {
             if (pages.value.length > 0) {
                 const next = pages.value[Math.min(idx, pages.value.length - 1)];
-                await selectPage(next.id);
+                if (next) await selectPage(next.id);
             } else {
                 currentPageId.value = "";
                 htmlContent.value = "";
@@ -283,8 +283,16 @@ async function handleSend() {
     handleStreamResult(result);
 }
 
+function lastSystemMessageIndex() {
+    const messages = conversation.value;
+    for (let index = messages.length - 1; index >= 0; index--) {
+        if (messages[index]?.role === "system") return index;
+    }
+    return -1;
+}
+
 async function handleStreamResult(result: SketchStreamResult | null) {
-    const sysIdx = conversation.value.findLastIndex(m => m.role === "system");
+    const sysIdx = lastSystemMessageIndex();
     if (sysIdx >= 0) conversation.value.splice(sysIdx, 1);
 
     if (result?.html_content) {
@@ -310,7 +318,7 @@ async function handleStreamResult(result: SketchStreamResult | null) {
 
 function handleStop() {
     abort();
-    const sysIdx = conversation.value.findLastIndex(m => m.role === "system");
+    const sysIdx = lastSystemMessageIndex();
     if (sysIdx >= 0) conversation.value.splice(sysIdx, 1);
     conversation.value.push({ role: "assistant", content: "已停止生成" });
     _saveChatHistory();
@@ -373,9 +381,10 @@ function toggleMenu(pageId: string) {
 
 watch(streamingSummary, (val) => {
     if (!val) return;
-    const sysIdx = conversation.value.findLastIndex(m => m.role === "system");
-    if (sysIdx >= 0) {
-        conversation.value[sysIdx].content = val;
+    const sysIdx = lastSystemMessageIndex();
+    const systemMessage = conversation.value[sysIdx];
+    if (systemMessage) {
+        systemMessage.content = val;
         scrollChatToBottom();
     }
 });

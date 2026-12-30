@@ -96,7 +96,7 @@ const close = () => emit("update:open", false);
                     <div class="migrate-panel-title">将标签变更为</div>
                     <div class="migrate-panel-body">
                         <vort-select
-                            v-model="targetTagId"
+                            :model-value="targetTagId ?? undefined" @update:model-value="targetTagId = typeof $event === 'string' && $event ? $event : null"
                             placeholder="无标签"
                             allow-clear
                             class="w-full"

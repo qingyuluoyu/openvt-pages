@@ -34,7 +34,7 @@ declare module 'vue' {
     VortDropdown: typeof import('@openvort/vort-ui')['Dropdown']
     VortDropdownMenuItem: typeof import('@openvort/vort-ui')['DropdownMenuItem']
     VortDropdownMenuSeparator: typeof import('@openvort/vort-ui')['DropdownMenuSeparator']
-    VortForm: typeof import('@openvort/vort-ui')['Form']
+    VortForm: typeof import('@/components/vort-biz/form')['VortForm']
     VortFormItem: typeof import('@openvort/vort-ui')['FormItem']
     VortInput: typeof import('@openvort/vort-ui')['Input']
     VortInputNumber: typeof import('@openvort/vort-ui')['InputNumber']

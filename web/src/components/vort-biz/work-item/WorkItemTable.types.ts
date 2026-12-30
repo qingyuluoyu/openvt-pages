@@ -36,7 +36,8 @@ export type Status =
     | "发布完成"
     | "已完成"
     | "待办的"
-    | "进行中";
+    | "进行中"
+    | (string & {});
 
 export type DateRange = [string, string];
 

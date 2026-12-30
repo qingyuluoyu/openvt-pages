@@ -307,7 +307,7 @@ async function handleDelete(assignment: any) {
         content: `确定删除「${assignment.title}」？关联的定时任务也会一并删除。`,
         okText: "删除",
         cancelText: "取消",
-        okVariant: "danger",
+        okType: "danger",
         onOk: async () => {
             try {
                 await deleteWorkAssignment(assignment.id);
@@ -528,7 +528,7 @@ const sourceTypeLabels: Record<string, string> = {
                                 placeholder="未绑定（选择节点后可远程执行任务）"
                                 allow-clear
                                 style="width: 100%"
-                                @update:model-value="(val: string) => handleBindRemoteNode(val || '')"
+                                @update:model-value="val => handleBindRemoteNode(typeof val === 'string' ? val : '')"
                             >
                                 <VortSelectOption v-for="node in remoteNodes" :key="node.id" :value="node.id">
                                     <div class="flex items-center gap-2">

@@ -377,7 +377,7 @@ const visibleMembers = (group: MemberGroup) => {
                 :style="{ backgroundColor: getAvatarBg(member) }"
               >
                 {{ getAvatarLabel(member) }}
-                <img v-if="getAvatarUrl(member)" :src="getAvatarUrl(member)" class="absolute inset-0 w-full h-full object-cover" @error="$event.target.style.display = 'none'" />
+                <img v-if="getAvatarUrl(member)" :src="getAvatarUrl(member)" class="absolute inset-0 w-full h-full object-cover" @error="($event.currentTarget as HTMLImageElement).style.display = 'none'" />
               </span>
               <span class="member-picker-name">{{ member }}</span>
             </div>
@@ -426,7 +426,7 @@ const visibleMembers = (group: MemberGroup) => {
                 :style="{ backgroundColor: getAvatarBg(member) }"
               >
                 {{ getAvatarLabel(member) }}
-                <img v-if="getAvatarUrl(member)" :src="getAvatarUrl(member)" class="absolute inset-0 w-full h-full object-cover" @error="$event.target.style.display = 'none'" />
+                <img v-if="getAvatarUrl(member)" :src="getAvatarUrl(member)" class="absolute inset-0 w-full h-full object-cover" @error="($event.currentTarget as HTMLImageElement).style.display = 'none'" />
               </span>
               <span class="member-picker-name">{{ member }}</span>
             </div>

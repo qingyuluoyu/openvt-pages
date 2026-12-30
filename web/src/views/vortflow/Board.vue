@@ -155,8 +155,7 @@ const loadData = async () => {
             const grouped: Record<string, VortgitRepoItem[]> = {};
             for (const repo of repos) {
                 if (!repo.project_id) continue;
-                if (!grouped[repo.project_id]) grouped[repo.project_id] = [];
-                grouped[repo.project_id].push(repo);
+                (grouped[repo.project_id] ??= []).push(repo);
             }
             projectRepoMap.value = grouped;
         } catch {
@@ -435,7 +434,7 @@ watch(() => vortFlowStore.selectedProjectId, () => {
                             <div class="flex items-center gap-2.5 min-w-0 flex-1">
                                 <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 shadow-sm"
                                     :style="{ backgroundColor: p.color || '#3b82f6' }">
-                                    {{ (p.code || p.name || '?')[0].toUpperCase() }}
+                                    {{ (p.code || p.name || '?').charAt(0).toUpperCase() }}
                                 </div>
                                 <div class="min-w-0">
                                     <h4 class="font-medium text-gray-800 truncate text-sm">{{ p.name }}</h4>

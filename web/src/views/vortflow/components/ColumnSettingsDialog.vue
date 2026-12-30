@@ -141,6 +141,7 @@ const onDrop = (e: DragEvent, toIndex: number) => {
     const sortableKeys = sortableColumns.value.map((c) => c.key);
     const movedKey = sortableKeys[fromIndex];
     sortableKeys.splice(fromIndex, 1);
+    if (movedKey === undefined) return;
     sortableKeys.splice(toIndex, 0, movedKey);
 
     // Rebuild localColumns: fixed first (preserve order), then sortable in new order, then hidden

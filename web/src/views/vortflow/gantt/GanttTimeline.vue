@@ -191,7 +191,7 @@ function isIconInsideBar(bar: GanttBarData, field: "testTime" | "draftTime" | "r
     return ix >= left && ix <= left + width;
 }
 
-const iconLabelMap: Record<string, string> = { testTime: "提测时间", draftTime: "出稿时间", releaseTime: "发布时间" };
+const iconLabelMap = { testTime: "提测时间", draftTime: "出稿时间", releaseTime: "发布时间" };
 
 function getIconTooltip(bar: GanttBarData, field: "testTime" | "draftTime" | "releaseTime"): string {
     const label = iconLabelMap[field];

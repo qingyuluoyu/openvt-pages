@@ -2,7 +2,6 @@
 import { ref, watch, computed } from "vue";
 import { Dialog, message } from "@openvort/vort-ui";
 import { createCertDeployTarget, updateCertDeployTarget, getCertDnsProviders } from "@/api";
-import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 
 const props = defineProps<{
@@ -42,12 +41,10 @@ const form = ref({
     dns_provider_id: "",
 });
 
-const rules = toTypedSchema(
-    z.object({
-        name: z.string().min(1, "请输入名称"),
-        target_type: z.string().min(1, "请选择类型"),
-    })
-);
+const rules = z.object({
+    name: z.string().min(1, "请输入名称"),
+    target_type: z.string().min(1, "请选择类型"),
+});
 
 const isAliyunCdn = computed(() => form.value.target_type === "aliyun_cdn");
 const isBaota = computed(() => form.value.target_type === "baota");

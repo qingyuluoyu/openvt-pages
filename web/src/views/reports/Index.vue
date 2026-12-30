@@ -105,7 +105,7 @@ function resolveInitialTab(): string {
 const activeTab = ref(resolveInitialTab());
 
 watch(activeTab, (tab) => {
-    const query = { ...route.query, tab };
+    const query: typeof route.query = { ...route.query, tab };
     // Strip report_id from URL once the user manually switches tab to avoid
     // re-opening the detail drawer on accidental navigation.
     if (query.report_id) delete query.report_id;

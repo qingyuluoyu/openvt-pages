@@ -11,7 +11,7 @@ import {
     addVortflowVersionStory, removeVortflowVersionStory,
     addVortflowVersionBug, removeVortflowVersionBug,
     convertWorkItem,
-    batchArchiveWorkItems,
+    batchArchiveWorkItems, reorderVortflowTask,
 } from "@/api";
 import type {
     WorkItemType,
@@ -107,6 +107,7 @@ export function useWorkItemCrud(options: UseWorkItemCrudOptions) {
         startAt: "",
         endAt: "",
         remark: "",
+        attachments: [],
         description: getDescriptionTemplate((propType ?? "缺陷") as WorkItemType),
     });
 
@@ -727,7 +728,7 @@ export function useWorkItemCrud(options: UseWorkItemCrudOptions) {
             if (child.type === "需求") {
                 await updateVortflowStory(id, { parent_id: null });
             } else if (child.type === "任务") {
-                await updateVortflowTask(id, { parent_id: null });
+                await reorderVortflowTask(id, { parent_id: "", ...(currentRecord?.type === "需求" ? { story_id: "" } : {}) });
             }
             message.success("已取消关联");
             if (currentRecord) await syncRelations(currentRecord);

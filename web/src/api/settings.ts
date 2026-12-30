@@ -170,16 +170,30 @@ export function checkUpgrade(force?: boolean) {
     return request.get("/admin/upgrade/check", { params: force ? { force: true } : undefined });
 }
 
+export interface UpgradeRelease {
+    version: string;
+    release_notes: string | null;
+    published_at: string;
+    is_current: boolean;
+    is_newer: boolean;
+}
+
 export function getReleases(perPage = 20) {
-    return request.get("/admin/upgrade/releases", { params: { per_page: perPage } });
+    return request.get<unknown, UpgradeRelease[]>("/admin/upgrade/releases", { params: { per_page: perPage } });
 }
 
 export function getUpgradeStreamUrl(version: string, token: string) {
     return `/api/admin/upgrade/apply?token=${encodeURIComponent(token)}`;
 }
 
+export interface DatabaseBackup {
+    filename: string;
+    size: number;
+    created_at: string;
+}
+
 export function getBackups() {
-    return request.get("/admin/upgrade/backups");
+    return request.get<unknown, DatabaseBackup[]>("/admin/upgrade/backups");
 }
 
 export function createBackup() {

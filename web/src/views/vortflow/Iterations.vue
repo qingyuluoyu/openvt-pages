@@ -108,8 +108,8 @@ const formatDate = (iso: string | null) => {
 };
 
 const formatPlanTimeRange = (startIso: string | null, endIso: string | null): string => {
-    const start = startIso ? startIso.split("T")[0] : "";
-    const end = endIso ? endIso.split("T")[0] : "";
+    const start = startIso?.split("T", 1)[0] ?? "";
+    const end = endIso?.split("T", 1)[0] ?? "";
     if (!start && !end) return "-";
     const currentYear = String(new Date().getFullYear());
     const stripYear = (d: string) => d.slice(5);

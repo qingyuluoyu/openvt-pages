@@ -20,10 +20,10 @@ function getInitial(name: string): string {
 }
 
 function getColor(name: string): string {
-    if (!name) return AVATAR_COLORS[0];
+    if (!name) return AVATAR_COLORS[0]!;
     let hash = 0;
     for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length] ?? AVATAR_COLORS[0]!;
 }
 </script>
 

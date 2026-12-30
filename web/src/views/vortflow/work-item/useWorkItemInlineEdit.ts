@@ -63,7 +63,7 @@ export function useWorkItemInlineEdit(options: UseWorkItemInlineEditOptions) {
     // --- Plan time state ---
     const openPlanTimeFor = ref<string | null>(null);
     const planTimePickerOpen = ref(false);
-    const planTimePrevValue = ref<DateRange>([]);
+    const planTimePrevValue = ref<DateRange>(["", ""]);
     const planTimeCommitted = ref(false);
 
     // --- Tag dialog state ---
@@ -338,7 +338,7 @@ export function useWorkItemInlineEdit(options: UseWorkItemInlineEditOptions) {
         const isClearing = !value || value.length === 0 || (value.length === 2 && !value[0] && !value[1]);
         if (isClearing) {
             planTimeCommitted.value = true;
-            const prev = [...planTimePrevValue.value] as DateRange;
+            const prev = [...planTimePrevValue.value] satisfies DateRange;
             planTimeModel[workNo] = ["", ""];
             record.planTime = ["", ""];
             openPlanTimeFor.value = null;
@@ -356,7 +356,7 @@ export function useWorkItemInlineEdit(options: UseWorkItemInlineEditOptions) {
         const end = normalizeDateValue(value[1]);
         if (!start || !end) return;
         planTimeCommitted.value = true;
-        const prev = [...planTimePrevValue.value] as DateRange;
+        const prev = [...planTimePrevValue.value] satisfies DateRange;
         planTimeModel[workNo] = [start, end];
         record.planTime = [start, end];
         openPlanTimeFor.value = null;
@@ -448,7 +448,8 @@ export function useWorkItemInlineEdit(options: UseWorkItemInlineEditOptions) {
             if (start && end) {
                 planTimeModel[workNo] = [start, end];
             }
-            planTimePrevValue.value = planTimeModel[workNo] ? [...planTimeModel[workNo]] : [];
+            const [previousStart = "", previousEnd = ""] = planTimeModel[workNo] ?? [];
+            planTimePrevValue.value = [previousStart, previousEnd];
             planTimeCommitted.value = false;
             planTimePickerOpen.value = false;
             openPlanTimeFor.value = workNo;

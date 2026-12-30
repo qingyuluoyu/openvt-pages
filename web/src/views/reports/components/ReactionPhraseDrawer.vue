@@ -178,7 +178,7 @@ function handleDelete(item: Phrase) {
                                 />
                                 <vort-switch
                                     :checked="item.enabled"
-                                    @update:checked="(val: boolean) => handleUpdateField(item, 'enabled', val)"
+                                    @update:checked="val => handleUpdateField(item, 'enabled', val === true)"
                                 />
                             </div>
                         </div>

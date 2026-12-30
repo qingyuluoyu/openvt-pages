@@ -255,9 +255,9 @@ const colorPalette = [
 function getPostColor(postKey: string): string {
     if (!postColors[postKey]) {
         const idx = Object.keys(postColors).length % colorPalette.length;
-        postColors[postKey] = colorPalette[idx];
+        postColors[postKey] = colorPalette[idx] ?? "#7c3aed";
     }
-    return postColors[postKey];
+    return postColors[postKey] ?? "#7c3aed";
 }
 
 function getPostName(postKey: string): string {
@@ -317,7 +317,7 @@ function getEmployeeStat(memberId: string) {
     return stats.value[memberId];
 }
 
-function formatLastActive(dateStr: string): string {
+function formatLastActive(dateStr?: string): string {
     if (!dateStr) return "";
     const d = new Date(dateStr);
     const now = new Date();
@@ -716,11 +716,11 @@ async function loadRemoteNodes() {
                             <div class="text-xs text-gray-400">
                                 <template v-if="getEmployeeStat(emp.id)?.today_sessions">
                                     <MessageCircle :size="12" class="inline mr-0.5 -mt-px" />
-                                    今日 {{ getEmployeeStat(emp.id).today_sessions }} 次对话
+                                    今日 {{ getEmployeeStat(emp.id)?.today_sessions ?? 0 }} 次对话
                                 </template>
                                 <template v-else-if="getEmployeeStat(emp.id)?.last_active_at">
                                     <Clock :size="12" class="inline mr-0.5 -mt-px" />
-                                    {{ formatLastActive(getEmployeeStat(emp.id).last_active_at) }}
+                                    {{ formatLastActive(getEmployeeStat(emp.id)?.last_active_at) }}
                                 </template>
                                 <template v-else>
                                     <Clock :size="12" class="inline mr-0.5 -mt-px" />
@@ -745,7 +745,7 @@ async function loadRemoteNodes() {
                                 <span
                                     v-if="webhooksByMember[emp.id]?.length"
                                     class="flex items-center text-indigo-400"
-                                    :title="`${webhooksByMember[emp.id].length} 个外部连接`"
+                                    :title="`${webhooksByMember[emp.id]?.length ?? 0} 个外部连接`"
                                 >
                                     <Webhook :size="12" />
                                 </span>
@@ -957,7 +957,7 @@ async function loadRemoteNodes() {
                                     placeholder="未绑定（选择节点后可远程执行任务）"
                                     allow-clear
                                     style="width: 100%"
-                                    @update:model-value="(val: string) => handleBindRemoteNode(currentEmployee!.id, val || '')"
+                                    @update:model-value="val => handleBindRemoteNode(currentEmployee!.id, typeof val === 'string' ? val : '')"
                                 >
                                     <VortSelectOption v-for="node in remoteNodes" :key="node.id" :value="node.id">
                                         <div class="flex items-center gap-2">
@@ -986,7 +986,7 @@ async function loadRemoteNodes() {
                             <MessageSquare :size="14" class="mr-1" /> 发起对话
                         </VortButton>
                         <VortPopconfirm title="确认删除该 AI 员工？删除后不可恢复。" @confirm="handleDeleteEmployee(currentEmployee)">
-                            <VortButton variant="danger">
+                            <VortButton danger>
                                 <Trash2 :size="14" class="mr-1" /> 删除
                             </VortButton>
                         </VortPopconfirm>
@@ -1073,7 +1073,7 @@ async function loadRemoteNodes() {
                                     {{ post.enabled ? '禁用' : '启用' }}
                                 </VortButton>
                                 <VortPopconfirm title="确认删除该岗位？" @confirm="handleDeletePost(post)">
-                                    <VortButton size="small" variant="danger">
+                                    <VortButton size="small" danger>
                                         <Trash2 :size="12" />
                                     </VortButton>
                                 </VortPopconfirm>

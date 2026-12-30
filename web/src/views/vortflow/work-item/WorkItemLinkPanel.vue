@@ -100,9 +100,9 @@ const loadLinks = async () => {
             entity_type: props.entityType,
             entity_id: props.entityId,
         });
-        const items = (res?.items || []) as any[];
+        const items = res.items ?? [];
         linkedItems.value = items.map((item) => {
-            const linkType = item.link_type as "story" | "task" | "bug";
+            const linkType = item.link_type;
             const displayType = DISPLAY_TYPE_MAP[linkType] || "缺陷";
             return {
                 link_id: item.link_id,
@@ -132,7 +132,7 @@ const searchSingleType = async (kw: string, backendType: "story" | "task" | "bug
     } else {
         res = await getVortflowBugs({ keyword: kw, page_size: 20 });
     }
-    const items = (res?.items || []) as any[];
+    const items = (res?.items || []) as Array<{ id: string; title?: string; state?: string; assignee_id?: string; pm_id?: string; developer_id?: string }>;
     return items
         .filter((item) => {
             const key = `${backendType}:${item.id}`;

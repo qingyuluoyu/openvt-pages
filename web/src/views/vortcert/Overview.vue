@@ -7,6 +7,7 @@ import {
     checkAllDomains,
     checkSingleDomain,
     probeSingleDomain,
+    type ProbeResult,
     deleteCertDomain,
 } from "@/api";
 import { message } from "@openvort/vort-ui";
@@ -38,17 +39,6 @@ interface DomainItem {
     expires_at: string | null;
     issuer: string;
     last_check_at: string | null;
-}
-
-interface ProbeResult {
-    domain: string;
-    status: string;
-    expires_at: string | null;
-    days_remaining: number | null;
-    issuer: string;
-    error_message: string;
-    san_list?: string[];
-    probe_target?: string;
 }
 
 const stats = ref<Stats>({ total: 0, ok: 0, warning: 0, expired: 0, unchecked: 0 });
@@ -163,7 +153,7 @@ const handleProbe = async (domain: DomainItem) => {
     probeLoading.value = true;
     probeDialogOpen.value = true;
     try {
-        const res = await probeSingleDomain(domain.id) as ProbeResult;
+        const res = await probeSingleDomain(domain.id);
         probeResult.value = res;
     } catch (e: any) {
         const detail = e?.response?.data?.detail;

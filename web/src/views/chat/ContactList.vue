@@ -216,7 +216,7 @@ const flatNewChatMembers = computed(() =>
 function getFlatIndex(groupIndex: number, memberIndex: number): number {
     let offset = 0;
     for (let i = 0; i < groupIndex; i++) {
-        offset += groupedNewChatMembers.value[i].members.length;
+        offset += groupedNewChatMembers.value[i]?.members.length ?? 0;
     }
     return offset + memberIndex;
 }
@@ -263,9 +263,8 @@ function handleNewChatKeydown(e: KeyboardEvent) {
     } else if (e.key === "Enter") {
         e.preventDefault();
         const idx = newChatActiveIndex.value;
-        if (idx >= 0 && idx < len) {
-            handleStartChat(flat[idx]);
-        }
+        const member = flat[idx];
+        if (member) handleStartChat(member);
     }
 }
 

@@ -187,9 +187,9 @@ watch(() => props.defaultResult, (val) => {
                                 <div class="exec-item-meta">
                                     <component
                                         v-if="RESULT_CONFIG[ex.result]"
-                                        :is="RESULT_CONFIG[ex.result].icon"
+                                        :is="RESULT_CONFIG[ex.result]?.icon"
                                         :size="14"
-                                        :class="RESULT_CONFIG[ex.result].color"
+                                        :class="RESULT_CONFIG[ex.result]?.color"
                                     />
                                     <span class="exec-item-result" :class="RESULT_CONFIG[ex.result]?.color || 'text-gray-500'">
                                         {{ RESULT_CONFIG[ex.result]?.label || ex.result }}

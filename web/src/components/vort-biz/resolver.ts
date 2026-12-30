@@ -32,6 +32,7 @@ const bizComponentMap: Record<string, { from: string; name: string }> = {
     DeleteRecord: { from: "@/components/vort-biz/delete-record", name: "DeleteRecord" },
 
     // OpenVort extended biz components
+    VortForm: { from: "@/components/vort-biz/form", name: "VortForm" },
     AiAssistButton: { from: "@/components/vort-biz/ai-assist-button", name: "AiAssistButton" },
     VortEditor: { from: "@/components/vort-biz/editor", name: "VortEditor" },
     MarkdownView: { from: "@/components/vort-biz/editor", name: "MarkdownView" },

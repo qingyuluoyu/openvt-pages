@@ -218,13 +218,26 @@ function getInitial(name: string): string {
     return /[a-zA-Z]/.test(first) ? first.toUpperCase() : first;
 }
 
+async function refreshContactList() {
+    await Promise.all([loadMembers(), loadDeptTree()]);
+}
+
+async function copyPassword(text: string, confirmation = "已复制") {
+    try {
+        await navigator.clipboard.writeText(text);
+        message.success(confirmation);
+    } catch {
+        message.error("复制失败");
+    }
+}
+
 function getAvatarColor(name: string): string {
-    if (!name) return AVATAR_COLORS[0];
+    if (!name) return AVATAR_COLORS[0]!;
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
         hash = name.charCodeAt(i) + ((hash << 5) - hash);
     }
-    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length] ?? AVATAR_COLORS[0]!;
 }
 
 const ROLE_MEMBER_DISPLAY_LIMIT = 10;
@@ -1292,7 +1305,7 @@ onMounted(() => {
         <MemberWizard
             :open="wizardOpen"
             @update:open="wizardOpen = $event"
-            @complete="async () => { await Promise.all([loadMembers(), loadDeptTree()]); }"
+            @complete="refreshContactList"
         />
 
         <!-- 单个成员密码展示弹窗 -->
@@ -1308,7 +1321,7 @@ onMounted(() => {
                 </p>
                 <div class="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg border">
                     <code class="flex-1 text-base font-mono tracking-wider select-all">{{ generatedPassword.password }}</code>
-                    <VortButton size="small" @click="navigator.clipboard.writeText(generatedPassword.password); message.success('已复制')">复制</VortButton>
+                    <VortButton size="small" @click="copyPassword(generatedPassword.password)">复制</VortButton>
                 </div>
                 <p class="text-xs text-amber-600">该密码仅展示一次，关闭后无法再次查看。成员首次登录后需强制修改密码。</p>
             </div>
@@ -1339,7 +1352,7 @@ onMounted(() => {
                             <td class="px-3 py-2 font-medium">{{ item.name }}</td>
                             <td class="px-3 py-2 font-mono tracking-wider select-all">{{ item.password }}</td>
                             <td class="px-3 py-2 text-right">
-                                <VortButton size="small" @click="navigator.clipboard.writeText(item.password); message.success('已复制')">复制</VortButton>
+                                <VortButton size="small" @click="copyPassword(item.password)">复制</VortButton>
                             </td>
                         </tr>
                     </tbody>
@@ -1347,7 +1360,7 @@ onMounted(() => {
             </div>
             <p class="text-xs text-amber-600 mt-3">这些密码仅展示一次，关闭后无法再次查看。成员首次登录后需强制修改密码。</p>
             <template #footer>
-                <VortButton size="small" @click="navigator.clipboard.writeText(batchPasswords.map(p => `${p.name}: ${p.password}`).join('\n')); message.success('已全部复制')">全部复制</VortButton>
+                <VortButton size="small" @click="copyPassword(batchPasswords.map(p => `${p.name}: ${p.password}`).join('\n'), '已全部复制')">全部复制</VortButton>
                 <VortButton type="primary" @click="batchPasswordsVisible = false">知道了</VortButton>
             </template>
         </VortDialog>

@@ -136,11 +136,11 @@ onUnmounted(() => {
                 <VortInput v-model="keyword" placeholder="搜索日志内容..." style="width: 280px" allow-clear />
                 <div class="flex items-center gap-2">
                     <button
-                        v-for="level in ['DEBUG', 'INFO', 'WARNING', 'ERROR']"
+                        v-for="(config, level) in levelConfig"
                         :key="level"
                         class="px-2.5 py-1 rounded text-xs font-medium border transition-all cursor-pointer"
                         :class="levelFilters[level]
-                            ? `${levelConfig[level].bg} ${levelConfig[level].color} ${levelConfig[level].border}`
+                            ? `${config.bg} ${config.color} ${config.border}`
                             : 'bg-gray-50 text-gray-400 border-gray-200'"
                         @click="toggleLevel(level)"
                     >

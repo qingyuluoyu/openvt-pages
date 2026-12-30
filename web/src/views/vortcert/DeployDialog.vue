@@ -105,7 +105,7 @@ watch(() => props.open, async (val) => {
         ]);
         certificates.value = ((certRes as any).items || []);
         targets.value = ((targetRes as any).items || []);
-        if (certificates.value.length > 0) {
+        if (certificates.value[0]) {
             selectedCertId.value = certificates.value[0].id;
         }
     } catch {

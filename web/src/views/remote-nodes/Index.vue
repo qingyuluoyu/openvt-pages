@@ -599,7 +599,7 @@ onBeforeUnmount(() => { if (statsTimer) clearInterval(statsTimer); });
                                     <span class="flex items-center justify-between w-full">
                                         <span>{{ img.label }}</span>
                                         <span v-if="imageStatusMap[img.value]?.available" class="text-green-500 text-xs ml-2">已安装</span>
-                                        <span v-else-if="imageStatusMap[img.value] && !imageStatusMap[img.value].available" class="text-gray-400 text-xs ml-2">未安装</span>
+                                        <span v-else-if="imageStatusMap[img.value]?.available === false" class="text-gray-400 text-xs ml-2">未安装</span>
                                     </span>
                                 </VortSelectOption>
                             </VortSelect>

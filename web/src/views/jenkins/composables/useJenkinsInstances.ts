@@ -46,7 +46,7 @@ export function useJenkinsInstances() {
             instances.value = res.instances || [];
             if (!selectedInstance.value && instances.value.length > 0) {
                 const defaultInst = instances.value.find((i) => i.is_default);
-                selectedInstance.value = defaultInst || instances.value[0];
+                selectedInstance.value = defaultInst ?? instances.value[0] ?? null;
             }
             if (selectedInstance.value) {
                 const stillExists = instances.value.find((i) => i.id === selectedInstance.value!.id);

@@ -233,7 +233,7 @@ async function openDetail(item: MarketplaceItem | InstalledItem) {
         detailTab.value = res?.readme ? "readme" : (res?.type === "skill" && res?.content ? "content" : (hasFiles ? "files" : "readme"));
         if (hasFiles) {
             const files: BundleFile[] = res.bundleFiles.map((f: any) => typeof f === "string" ? { name: f, size: 0 } : f);
-            selectedBundleFile.value = files.find(f => f.content) || files[0];
+            selectedBundleFile.value = files.find(f => f.content) ?? files[0] ?? null;
         }
     } catch {
         message.error("加载详情失败");

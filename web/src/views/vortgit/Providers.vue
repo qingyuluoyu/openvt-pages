@@ -81,6 +81,7 @@ const handleAdd = () => {
     drawerMode.value = "add";
     drawerTitle.value = "添加 Git 平台";
     const defaultPlatform = platformOptions[0];
+    if (!defaultPlatform) return;
     currentRow.value = {
         platform: defaultPlatform.value,
         api_base: defaultPlatform.apiBase,

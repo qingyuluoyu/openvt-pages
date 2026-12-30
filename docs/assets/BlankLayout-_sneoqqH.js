@@ -1,0 +1,1 @@
+import{_ as o}from"./_plugin-vue_export-helper-DlAUqK2U.js";import{r,o as t,c,a as n}from"./index-xDqnk8kn.js";const s={},a={class:"min-h-screen bg-gray-50"};function _(i,m){const e=r("router-view");return t(),c("div",a,[n(e)])}const p=o(s,[["render",_]]);export{p as default};

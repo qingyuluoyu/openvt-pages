@@ -33,8 +33,7 @@ const { openWithPrompt } = useAiFloat();
 const isDropdown = computed(() => Array.isArray(props.prompts) && props.prompts.length > 0);
 
 const defaultPrompt = computed(() => {
-    if (isDropdown.value) return props.prompts![0].prompt;
-    return props.prompt;
+    return props.prompts?.[0]?.prompt ?? props.prompt;
 });
 
 function go(prompt: string) {

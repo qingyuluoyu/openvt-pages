@@ -307,7 +307,7 @@ export function useWorkItemDataSource(options: UseWorkItemDataSourceOptions) {
             .map(v => getMemberIdByName(v))
             .filter(Boolean);
         const hasUnassigned = ownerArray.includes("未指派");
-        const singleMemberId = ownerMemberIds.length === 1 && !hasUnassigned ? ownerMemberIds[0] : "";
+        const singleMemberId = ownerMemberIds.length === 1 && !hasUnassigned ? ownerMemberIds[0] ?? "" : "";
         const matchOwner = (row: RowItem) => {
             if (!ownerArray.length) return true;
             const rowOwnerId = String(row.ownerId || "").trim();

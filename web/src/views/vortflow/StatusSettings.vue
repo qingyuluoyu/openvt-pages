@@ -46,7 +46,7 @@ const {
 
 const editDialogOpen = ref(false);
 const editDialogMode = ref<"add" | "edit">("add");
-const editDialogData = ref<{ id?: string; name?: string; icon?: string; icon_color?: string; command?: string }>({});
+const editDialogData = ref<{ id?: string; name?: string; icon?: string; icon_color?: string; command?: string; work_item_types?: string[] }>({});
 
 const handleAdd = () => {
     editDialogMode.value = "add";

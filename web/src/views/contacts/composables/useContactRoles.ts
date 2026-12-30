@@ -57,7 +57,7 @@ export function useContactRoles(options: UseContactRolesOptions) {
         const coreGroups: PermGroup[] = [];
         const coreMap = new Map<string, PermissionItem[]>();
         for (const p of corePerms) {
-            const prefix = p.code.split(".")[0];
+            const prefix = p.code.split(".", 1)[0] || p.code;
             if (!coreMap.has(prefix)) coreMap.set(prefix, []);
             coreMap.get(prefix)!.push(p);
         }

@@ -130,7 +130,7 @@ export function useChatSession(options: UseChatSessionOptions) {
             const lastSessionId = localStorage.getItem('chat-last-session-id');
             if (lastSessionId && sessions.value.some(s => s.session_id === lastSessionId)) {
                 await switchSession(lastSessionId);
-            } else if (sessions.value.length > 0) {
+            } else if (sessions.value[0]) {
                 await switchSession(sessions.value[0].session_id);
             } else {
                 handleNewSession();

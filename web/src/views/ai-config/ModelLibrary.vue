@@ -594,14 +594,14 @@ onMounted(loadData);
                         </DeleteRecord>
                     </div>
                     <div v-if="testResults[row.id]" class="mt-1 text-xs">
-                        <span v-if="testResults[row.id].success" class="text-green-600">
-                            ✓ 连接正常 · {{ testResults[row.id].latency_ms }}ms
-                            <span v-if="testResults[row.id].api_format" class="text-gray-400 ml-1">
-                                · {{ apiFormatLabel(testResults[row.id].api_format!) }}
+                        <span v-if="testResults[row.id]?.success" class="text-green-600">
+                            ✓ 连接正常 · {{ testResults[row.id]?.latency_ms }}ms
+                            <span v-if="testResults[row.id]?.api_format" class="text-gray-400 ml-1">
+                                · {{ apiFormatLabel(testResults[row.id]?.api_format || "") }}
                             </span>
                         </span>
-                        <span v-else class="text-red-500" :title="testResults[row.id].error">
-                            ✗ {{ testResults[row.id].error?.slice(0, 60) }}
+                        <span v-else class="text-red-500" :title="testResults[row.id]?.error">
+                            ✗ {{ testResults[row.id]?.error?.slice(0, 60) }}
                         </span>
                     </div>
                 </template>

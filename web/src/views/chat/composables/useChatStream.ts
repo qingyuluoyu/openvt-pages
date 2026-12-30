@@ -480,7 +480,7 @@ export function useChatStream(options: UseChatStreamOptions) {
 
         aborting.value = true;
 
-        function forceFinalize() {
+        const forceFinalize = () => {
             if (streamState.done) return;
             streamState.done = true;
             if (streamState._abortTimeout) {
@@ -499,7 +499,7 @@ export function useChatStream(options: UseChatStreamOptions) {
             loading.value = false;
             scrollToBottom(true);
             loadSessionInfo();
-        }
+        };
 
         try {
             await abortChatMessage(streamState.messageId);

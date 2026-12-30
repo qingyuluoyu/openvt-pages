@@ -134,6 +134,10 @@ function getExtended(path: string, query: URLSearchParams) {
         const types = (query.get("types") || "story,task,bug").split(",");
         return listResponse(path, query, workLists.flatMap(key => rows(key).filter(row => types.includes(row.type))));
     }
+    if (path === "/vortflow/reminder-settings") {
+        const ids = new Set(rows("/vortflow/projects").map(project => project.id));
+        return { items: rows(path).filter(row => ids.has(row.project_id)) };
+    }
     if (path === "/members/simple" || path === "/chat/members") return listResponse("/admin/members", query);
     if (path === "/admin/contacts") return { contacts: rows("/admin/members") };
     if (path === "/admin/members/roles/list") {
@@ -190,7 +194,13 @@ function nestedResponse(method: string, path: string, query: URLSearchParams, da
             return publicRow(table, insertRow(table, { ...fields, title: entry.title + "（副本）" }));
         }
         if (method === "POST" && action === "transition") return changeRow(table, id, { state: data.target_state });
-        if (method === "POST" && action === "reorder") return changeRow(table, id, { sort_order: data.sort_order });
+        if (method === "POST" && action === "reorder") {
+            const relationKeys = group === "tasks" ? ["story_id", "parent_id"] : group === "bugs" ? ["story_id", "task_id"] : ["parent_id"];
+            const patch: DemoRow = {};
+            for (const key of relationKeys) if (Object.prototype.hasOwnProperty.call(data, key)) patch[key] = data[key] || null;
+            if (typeof data.sort_order === "number") patch.sort_order = data.sort_order;
+            return changeRow(table, id, patch);
+        }
     }
     const project = /^\/vortflow\/projects\/([^/]+)\/star$/.exec(path);
     if (project) {
@@ -283,6 +293,19 @@ export async function demoResponse(method: string, path: string, query: URLSearc
         return { success: true };
     }
     if (method === "POST" && path === "/knowledge/documents/text") return insertRow("/knowledge/documents", workspaceFields("/knowledge/documents", data));
+    if (method === "PUT" && path === "/vortflow/reminder-settings/bulk") {
+        const settingsPath = "/vortflow/reminder-settings";
+        const ids = new Set(Array.isArray(data.project_ids) ? data.project_ids : []);
+        const selected = rows("/vortflow/projects").filter(project => ids.has(project.id));
+        const unselected = rows(settingsPath).filter(row => !ids.has(row.project_id)).map(row => ({ ...row, enabled: false }));
+        const patch = {
+            enabled: data.enabled === true, scenes: data.scenes || {}, work_days: data.work_days,
+            near_deadline_days: data.near_deadline_days, ai_suggestion: data.ai_suggestion === true,
+            skip_empty: data.skip_empty === true, min_threshold: data.min_threshold,
+        };
+        writeRows(settingsPath, [...unselected, ...selected.map(project => ({ ...patch, id: project.id, project_id: project.id }))]);
+        return { ok: true };
+    }
     if (method === "POST" && path === "/vortgit/code-tasks/batch-delete") {
         const ids = Array.isArray(data.ids) ? data.ids : [];
         const current = rows("/vortgit/code-tasks");

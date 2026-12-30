@@ -55,12 +55,12 @@ export function useChatHistory(options: UseChatHistoryOptions) {
             if (m.tool_calls?.length) {
                 msg.toolCalls = mergeToolCalls(
                     m.tool_calls.map((tc: any) => {
-                        let output = tc.output || "";
+                        let output: string = tc.output || "";
                         let screenshots: string[] | undefined;
                         if (output && output.includes("[screenshot]")) {
                             const matches = Array.from(output.matchAll(/\[screenshot\]([A-Za-z0-9+/=]+)/g));
                             if (matches.length) {
-                                screenshots = matches.map((m) => m[1].trim());
+                                screenshots = matches.flatMap(([, screenshot]) => screenshot ? [screenshot] : []);
                                 output = output.replace(/\[screenshot\][A-Za-z0-9+/=]+/g, "").trim();
                             }
                         }

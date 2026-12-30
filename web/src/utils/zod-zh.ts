@@ -21,10 +21,10 @@ const zhCNErrorMap: ZodErrorMap = (issue, ctx) => {
             message = "输入不符合任何预期格式";
             break;
         case ZodIssueCode.invalid_union_discriminator:
-            message = `无效的类型标识，期望 ${issue.options.map((v) => `"${v}"`).join(" | ")}`;
+            message = `无效的类型标识，期望 ${issue.options.map((v) => `"${String(v)}"`).join(" | ")}`;
             break;
         case ZodIssueCode.invalid_enum_value:
-            message = `无效的选项，期望 ${issue.options.map((v) => `"${v}"`).join(" | ")}`;
+            message = `无效的选项，期望 ${issue.options.map((v) => `"${String(v)}"`).join(" | ")}`;
             break;
         case ZodIssueCode.invalid_arguments:
             message = "无效的函数参数";

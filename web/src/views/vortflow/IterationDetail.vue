@@ -90,7 +90,7 @@ const iterStatusLabels: Record<string, string> = {
 
 const formatDate = (iso: string | null | undefined) => {
     if (!iso) return "-";
-    return String(iso).split("T")[0].replace(/-/g, ".");
+    return String(iso).split("T", 1)[0]?.replace(/-/g, ".") || "-";
 };
 
 const workItemProgress = (iter: any) => {

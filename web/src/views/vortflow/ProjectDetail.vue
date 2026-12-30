@@ -397,9 +397,9 @@ const initChart = () => {
         xAxis: { type: "category", data: names, axisLabel: { fontSize: 11, rotate: names.length > 6 ? 30 : 0 } },
         yAxis: { type: "value", minInterval: 1 },
         series: [
-            { name: "需求", type: "bar", stack: "total", data: names.map(n => memberWorkload[n].stories), itemStyle: { color: "#3b82f6" } },
-            { name: "任务", type: "bar", stack: "total", data: names.map(n => memberWorkload[n].tasks), itemStyle: { color: "#22c55e" } },
-            { name: "缺陷", type: "bar", stack: "total", data: names.map(n => memberWorkload[n].bugs), itemStyle: { color: "#ef4444" } },
+            { name: "需求", type: "bar", stack: "total", data: names.map(n => memberWorkload[n]?.stories ?? 0), itemStyle: { color: "#3b82f6" } },
+            { name: "任务", type: "bar", stack: "total", data: names.map(n => memberWorkload[n]?.tasks ?? 0), itemStyle: { color: "#22c55e" } },
+            { name: "缺陷", type: "bar", stack: "total", data: names.map(n => memberWorkload[n]?.bugs ?? 0), itemStyle: { color: "#ef4444" } },
         ],
     });
 };
@@ -828,7 +828,7 @@ onBeforeUnmount(() => {
         </vort-spin>
 
         <!-- Add Member Dialog -->
-        <vort-dialog :open="memberDialogVisible" title="添加项目成员" :width="480" @update:open="v => { memberDialogVisible = v; if (!v) { selectedMemberNames = []; memberSearchKeyword = ''; } }">
+        <vort-dialog :open="memberDialogVisible" title="添加项目成员" :width="480" @update:open="(v: boolean) => { memberDialogVisible = v; if (!v) { selectedMemberNames = []; memberSearchKeyword = ''; } }">
             <div class="space-y-4">
                 <div>
                     <span class="text-sm text-gray-600 block mb-2">选择成员</span>
@@ -884,7 +884,7 @@ onBeforeUnmount(() => {
         </vort-dialog>
 
         <!-- Add Repo Dialog -->
-        <vort-dialog :open="repoDialogVisible" title="关联仓库" :width="520" @update:open="v => { repoDialogVisible = v; }">
+        <vort-dialog :open="repoDialogVisible" title="关联仓库" :width="520" @update:open="(v: boolean) => { repoDialogVisible = v; }">
             <div class="space-y-3">
                 <span class="text-sm text-gray-600">选择要关联到本项目的仓库</span>
                 <vort-select

@@ -282,7 +282,7 @@ export function useWorkItemFieldEditors(options: UseWorkItemFieldEditorsOptions)
     const openDateFieldFor = ref<string | null>(null);
     const dateFieldPickerOpen = ref(false);
 
-    const dateFieldApiKeyMap: Record<string, string> = {
+    const dateFieldApiKeyMap = {
         startAt: "start_at",
         endAt: "end_at",
         testTime: "test_time",

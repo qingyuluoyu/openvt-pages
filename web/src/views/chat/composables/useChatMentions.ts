@@ -192,25 +192,26 @@ export function useChatMentions(options: UseChatMentionsOptions) {
         const textBeforeCursor = text.substring(0, cursorPos);
 
         const atMatch = textBeforeCursor.match(/@([^\s@]*)$/);
-        if (atMatch) {
-            mentionStartPos = cursorPos - atMatch[1].length - 1;
-            mentionQuery.value = atMatch[1];
+        if (atMatch?.[1] !== undefined) {
+            const query = atMatch[1];
+            mentionStartPos = cursorPos - query.length - 1;
+            mentionQuery.value = query;
             mentionActiveIndex.value = 0;
             showCommandPanel.value = false;
             showHashTagPanel.value = false;
             updatePanelPosition();
-            searchMembers(atMatch[1]);
+            searchMembers(query);
             return;
         }
 
         if (availableHashTagCategories.value.length > 0) {
             const hashMatch = textBeforeCursor.match(/#([^\s#]*)$/);
-            if (hashMatch) {
-                hashTagStartPos = cursorPos - hashMatch[1].length - 1;
+            if (hashMatch?.[1] !== undefined) {
+                const rawQuery = hashMatch[1];
+                hashTagStartPos = cursorPos - rawQuery.length - 1;
                 showMentionPanel.value = false;
                 showCommandPanel.value = false;
 
-                const rawQuery = hashMatch[1];
                 const slashIdx = rawQuery.indexOf('/');
                 if (slashIdx >= 0) {
                     const catKey = rawQuery.substring(0, slashIdx);
@@ -255,13 +256,14 @@ export function useChatMentions(options: UseChatMentionsOptions) {
         }
 
         const slashMatch = textBeforeCursor.match(/^\/(\S*)$/);
-        if (slashMatch) {
-            commandQuery.value = slashMatch[1];
+        if (slashMatch?.[1] !== undefined) {
+            const query = slashMatch[1];
+            commandQuery.value = query;
             commandActiveIndex.value = 0;
             showMentionPanel.value = false;
             showHashTagPanel.value = false;
             updatePanelPosition();
-            filterCommandsByKeyword(slashMatch[1]);
+            filterCommandsByKeyword(query);
             return;
         }
 
@@ -391,7 +393,8 @@ export function useChatMentions(options: UseChatMentionsOptions) {
             } else if (e.key === 'Enter' || e.key === 'Tab') {
                 e.preventDefault();
                 e.stopPropagation();
-                if (list[mentionActiveIndex.value]) selectMention(list[mentionActiveIndex.value]);
+                const member = list[mentionActiveIndex.value];
+                if (member) selectMention(member);
             } else if (e.key === 'Escape') {
                 e.preventDefault();
                 showMentionPanel.value = false;
@@ -411,7 +414,8 @@ export function useChatMentions(options: UseChatMentionsOptions) {
             } else if (e.key === 'Enter' || e.key === 'Tab') {
                 e.preventDefault();
                 e.stopPropagation();
-                if (list[commandActiveIndex.value]) selectCommand(list[commandActiveIndex.value]);
+                const command = list[commandActiveIndex.value];
+                if (command) selectCommand(command);
             } else if (e.key === 'Escape') {
                 e.preventDefault();
                 showCommandPanel.value = false;

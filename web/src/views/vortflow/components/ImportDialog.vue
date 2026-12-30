@@ -22,9 +22,8 @@ const fileInputRef = ref<HTMLInputElement | null>(null);
 
 const handleFileSelect = (e: Event) => {
     const input = e.target as HTMLInputElement;
-    if (input.files?.length) {
-        fileList.value = [input.files[0]];
-    }
+    const file = input.files?.[0];
+    if (file) fileList.value = [file];
 };
 
 const removeFile = () => {
@@ -69,9 +68,10 @@ const priorityMap: Record<string, number> = { "紧急": 1, "高": 2, "中": 3, "
 
 const parseCSV = (text: string): Record<string, string>[] => {
     const lines = text.split(/\r?\n/).filter(l => l.trim());
-    if (lines.length < 2) return [];
-    const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g, "").trim());
-    return lines.slice(1).map(line => {
+    const [header, ...records] = lines;
+    if (!header || records.length === 0) return [];
+    const headers = header.split(",").map(h => h.replace(/^"|"$/g, "").trim());
+    return records.map(line => {
         const values: string[] = [];
         let current = "";
         let inQuotes = false;
@@ -98,18 +98,22 @@ const createItem = async (item: Record<string, any>) => {
     const desc = item.description || item["描述"] || "";
 
     const base = { title, priority, tags, description: desc, project_id: props.projectId || undefined };
-    if (type === "需求") await createVortflowStory(base);
-    else if (type === "任务") await createVortflowTask({ ...base, task_type: "fullstack" });
-    else if (type === "缺陷") await createVortflowBug({ ...base, severity: 3 });
-    else await createVortflowStory(base);
+    if (type === "任务") {
+        await createVortflowTask({ ...base, task_type: "fullstack" });
+    } else if (type === "缺陷") {
+        await createVortflowBug({ ...base, severity: 3 });
+    } else {
+        if (!base.project_id) throw new Error("导入需求前请选择项目");
+        await createVortflowStory({ ...base, project_id: base.project_id });
+    }
 };
 
 const handleUpload = async () => {
-    if (!fileList.value.length) {
+    const file = fileList.value[0];
+    if (!file) {
         message.warning("请先选择文件");
         return;
     }
-    const file = fileList.value[0];
     importing.value = true;
     try {
         const text = await file.text();
@@ -189,7 +193,7 @@ const handleUpload = async () => {
             </template>
             <template v-else>
                 <div class="flex items-center gap-2">
-                    <span class="text-sm text-gray-700">{{ fileList[0].name }}</span>
+                    <span class="text-sm text-gray-700">{{ fileList[0]?.name }}</span>
                     <a class="text-xs text-red-500 cursor-pointer" @click.stop="removeFile">移除</a>
                 </div>
             </template>

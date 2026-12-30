@@ -368,7 +368,7 @@ const loadCases = async () => {
             keyword: caseKeyword.value || undefined,
             sort_by: caseSortBy.value || undefined,
             case_type: caseFilterType.value || undefined,
-            priority: caseFilterPriority.value ? parseInt(caseFilterPriority.value) : undefined,
+            priority: caseFilterPriority.value || undefined,
         });
         cases.value = (res as any).items || [];
         casesTotal.value = (res as any).total || 0;

@@ -389,7 +389,7 @@ onMounted(loadData);
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <div class="text-xs text-gray-500 mb-1">CLI 工具</div>
-                        <VortSelect v-model="cliForm.cli_fallbacks[i].tool" class="w-full" placeholder="选择 CLI 工具">
+                        <VortSelect v-model="fb.tool" class="w-full" placeholder="选择 CLI 工具">
                             <VortSelectOption v-for="tool in cliTools" :key="tool.name" :value="tool.name">
                                 {{ tool.display_name }}
                             </VortSelectOption>
@@ -397,7 +397,7 @@ onMounted(loadData);
                     </div>
                     <div>
                         <div class="text-xs text-gray-500 mb-1">编码模型</div>
-                        <VortSelect v-model="cliForm.cli_fallbacks[i].model_id" class="w-full" placeholder="选择编码模型">
+                        <VortSelect v-model="fb.model_id" class="w-full" placeholder="选择编码模型">
                             <VortSelectOption v-for="item in cliCompatibleModels" :key="item.id" :value="item.id">
                                 {{ modelLabel(item) }}
                             </VortSelectOption>

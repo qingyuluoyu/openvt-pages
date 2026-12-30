@@ -228,7 +228,7 @@ watch(() => props.open, (val) => {
                 <div class="tc-edit-sidebar">
                     <div class="tc-edit-field">
                         <label>功能模块</label>
-                        <vort-select v-model="moduleId" placeholder="请选择功能模块" allow-clear style="width: 100%">
+                        <vort-select :model-value="moduleId ?? undefined" @update:model-value="moduleId = typeof $event === 'string' && $event ? $event : null" placeholder="请选择功能模块" allow-clear style="width: 100%">
                             <vort-select-option v-for="opt in moduleOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</vort-select-option>
                         </vort-select>
                     </div>
@@ -246,7 +246,7 @@ watch(() => props.open, (val) => {
                     </div>
                     <div class="tc-edit-field">
                         <label>维护人</label>
-                        <vort-select v-model="maintainerId" placeholder="请选择维护人" allow-clear style="width: 100%">
+                        <vort-select :model-value="maintainerId ?? undefined" @update:model-value="maintainerId = typeof $event === 'string' && $event ? $event : null" placeholder="请选择维护人" allow-clear style="width: 100%">
                             <vort-select-option v-for="m in memberOptions" :key="m.id" :value="m.id">{{ m.name }}</vort-select-option>
                         </vort-select>
                     </div>

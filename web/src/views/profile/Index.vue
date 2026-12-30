@@ -159,7 +159,7 @@ const maskedPhone = computed(() => {
 const maskedEmail = computed(() => {
     const e = profile.value.email;
     if (!e) return "未绑定";
-    const [name, domain] = e.split("@");
+    const [name = "", domain] = e.split("@");
     if (!domain) return e;
     return name.length <= 2 ? `${name}@${domain}` : `${name.slice(0, 2)}***@${domain}`;
 });
@@ -453,13 +453,9 @@ async function loadNotifySettings() {
 
         // 确保每个类型对每个通道都有值
         for (const nt of notifyTypes) {
-            if (!notifyPrefs.value[nt.key]) {
-                notifyPrefs.value[nt.key] = {};
-            }
+            const preferences = (notifyPrefs.value[nt.key] ??= {});
             for (const ch of channels.value) {
-                if (notifyPrefs.value[nt.key][ch.name] === undefined) {
-                    notifyPrefs.value[nt.key][ch.name] = ch.name === "web"; // web 默认开启
-                }
+                preferences[ch.name] ??= ch.name === "web";
             }
         }
     } catch {
@@ -1108,14 +1104,14 @@ function handleMenuClick(key: string) {
                                         <div class="text-sm font-medium text-gray-700">消息提示音</div>
                                         <div class="text-xs text-gray-400 mt-0.5">收到新消息时播放提示音</div>
                                     </div>
-                                    <VortSwitch :checked="pageSoundEnabled" @change="(v: boolean) => { pageSoundEnabled = v; savePageNotifyPrefs(); }" />
+                                    <VortSwitch :checked="pageSoundEnabled" @change="v => { pageSoundEnabled = v === true; savePageNotifyPrefs(); }" />
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <div class="text-sm font-medium text-gray-700">桌面通知</div>
                                         <div class="text-xs text-gray-400 mt-0.5">浏览器不在前台时显示系统通知</div>
                                     </div>
-                                    <VortSwitch :checked="pageDesktopEnabled" @change="handleDesktopToggle" />
+                                    <VortSwitch :checked="pageDesktopEnabled" @change="value => handleDesktopToggle(value === true)" />
                                 </div>
                             </div>
 
@@ -1168,7 +1164,7 @@ function handleMenuClick(key: string) {
                                         <div v-for="ch in channels" :key="ch.name" class="flex-1 flex justify-center">
                                             <VortSwitch
                                                 :checked="notifyPrefs[nt.key]?.[ch.name] ?? false"
-                                                @change="(val: boolean) => { if (!notifyPrefs[nt.key]) notifyPrefs[nt.key] = {}; notifyPrefs[nt.key][ch.name] = val; }"
+                                                @change="val => { const prefs = (notifyPrefs[nt.key] ??= {}); prefs[ch.name] = val === true; }"
                                             />
                                         </div>
                                     </div>

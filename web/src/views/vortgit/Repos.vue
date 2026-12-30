@@ -74,7 +74,7 @@ const loadProviders = async () => {
 };
 const loadProjects = async () => {
     try {
-        const res = await getVortflowProjects({ page: 1, page_size: 100 });
+        const res = await getVortflowProjects();
         projects.value = (res as any).items || [];
     } catch { /* ignore */ }
 };
@@ -238,7 +238,7 @@ const formatDate = (dateStr: string) => {
 };
 
 const shortSha = (sha: string) => sha ? sha.slice(0, 8) : "";
-const commitFirstLine = (msg: string) => msg ? msg.split("\n")[0].slice(0, 80) : "";
+const commitFirstLine = (msg: string) => msg ? msg.split("\n", 1)[0]?.slice(0, 80) ?? "" : "";
 
 const handleSave = async () => {
     try { await formRef.value?.validate(); } catch { return; }
@@ -562,7 +562,7 @@ onActivated(() => {
                         </vort-select>
                     </vort-form-item>
                     <vort-form-item label="关联项目" name="project_id">
-                        <vort-select v-model="currentRow.project_id" placeholder="选择项目" allow-clear>
+                        <vort-select :model-value="currentRow.project_id ?? undefined" @update:model-value="currentRow.project_id = typeof $event === 'string' ? $event : null" placeholder="选择项目" allow-clear>
                             <vort-select-option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</vort-select-option>
                         </vort-select>
                     </vort-form-item>

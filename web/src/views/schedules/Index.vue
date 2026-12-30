@@ -368,7 +368,7 @@ watch(activeTab, (tab) => {
                     <div v-if="myHasSelection" class="flex items-center gap-3 mb-3 px-2 py-2 bg-blue-50 rounded-lg">
                         <span class="text-sm text-blue-600">已选 {{ mySelectedIds.length }} 项</span>
                         <VortPopconfirm title="确定批量删除选中的任务？" @confirm="handleBatchDelete">
-                            <VortButton size="small" variant="danger" :loading="batchDeleting">
+                            <VortButton size="small" danger :loading="batchDeleting">
                                 <Trash2 :size="14" class="mr-1" /> 批量删除
                             </VortButton>
                         </VortPopconfirm>
@@ -475,7 +475,7 @@ watch(activeTab, (tab) => {
                     <div v-if="teamHasSelection" class="flex items-center gap-3 mb-3 px-2 py-2 bg-blue-50 rounded-lg">
                         <span class="text-sm text-blue-600">已选 {{ teamSelectedIds.length }} 项</span>
                         <VortPopconfirm title="确定批量删除选中的任务？" @confirm="handleBatchDelete">
-                            <VortButton size="small" variant="danger" :loading="batchDeleting">
+                            <VortButton size="small" danger :loading="batchDeleting">
                                 <Trash2 :size="14" class="mr-1" /> 批量删除
                             </VortButton>
                         </VortPopconfirm>

@@ -83,3 +83,7 @@ export function createAccessToken(name: string, expires_days?: number) {
 export function revokeAccessToken(tokenId: string) {
     return request.delete(`/me/tokens/${tokenId}`);
 }
+
+export function getWorkspace() {
+    return request.get<unknown, { name: string; chat_count: number; recent_chats: unknown[] }>("/me/workspace");
+}

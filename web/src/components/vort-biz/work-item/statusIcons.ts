@@ -88,5 +88,5 @@ export function resolveIconKey(icon: string): string | null {
 
 export function getIconComponent(icon: string): Component | null {
     const key = resolveIconKey(icon)
-    return key ? STATUS_ICON_MAP[key] : null
+    return key ? STATUS_ICON_MAP[key] ?? null : null
 }

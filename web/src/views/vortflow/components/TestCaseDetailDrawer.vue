@@ -197,9 +197,9 @@ watch(() => props.open, (val) => {
                                         <div class="flex items-center gap-1.5 min-w-0">
                                             <component
                                                 v-if="RESULT_CONFIG[ex.result]"
-                                                :is="RESULT_CONFIG[ex.result].icon"
+                                                :is="RESULT_CONFIG[ex.result]?.icon"
                                                 :size="14"
-                                                :class="RESULT_CONFIG[ex.result].color"
+                                                :class="RESULT_CONFIG[ex.result]?.color"
                                             />
                                             <span class="text-sm font-medium" :class="RESULT_CONFIG[ex.result]?.color || 'text-gray-500'">
                                                 {{ RESULT_CONFIG[ex.result]?.label || ex.result }}

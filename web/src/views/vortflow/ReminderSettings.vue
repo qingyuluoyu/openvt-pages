@@ -2,6 +2,7 @@
 import { ref, reactive, watch, onMounted, computed } from "vue";
 import { Bell, Play, Clock, CalendarDays, AlertTriangle, Zap } from "lucide-vue-next";
 import { message } from "@openvort/vort-ui";
+import { isPagesDemo } from "@/demo/mode";
 import {
     getVortflowProjects,
     listVortflowReminderSettings,
@@ -16,7 +17,7 @@ interface SceneConfig {
 }
 interface ReminderForm {
     enabled: boolean;
-    scenes: Record<string, SceneConfig>;
+    scenes: Record<"morning" | "afternoon" | "weekly" | "instant", SceneConfig>;
     work_days: string;
     near_deadline_days: number;
     ai_suggestion: boolean;
@@ -30,14 +31,16 @@ const loading = ref(false);
 const saving = ref(false);
 const testing = ref(false);
 
+const defaultScenes: ReminderForm["scenes"] = {
+    morning: { enabled: true, time: "09:00" },
+    afternoon: { enabled: false, time: "14:00" },
+    weekly: { enabled: true, time: "17:00", day: 5 },
+    instant: { enabled: true },
+};
+
 const form = reactive<ReminderForm>({
     enabled: false,
-    scenes: {
-        morning: { enabled: true, time: "09:00" },
-        afternoon: { enabled: false, time: "14:00" },
-        weekly: { enabled: true, time: "17:00", day: 5 },
-        instant: { enabled: true },
-    },
+    scenes: structuredClone(defaultScenes),
     work_days: "1,2,3,4,5",
     near_deadline_days: 3,
     ai_suggestion: true,
@@ -120,7 +123,13 @@ async function loadData() {
         const firstEnabled = items.find((s: any) => s.enabled);
         if (firstEnabled) {
             form.enabled = true;
-            form.scenes = firstEnabled.scenes || form.scenes;
+            const scenes = firstEnabled.scenes as Partial<ReminderForm["scenes"]> | undefined;
+            form.scenes = {
+                morning: { ...defaultScenes.morning, ...scenes?.morning },
+                afternoon: { ...defaultScenes.afternoon, ...scenes?.afternoon },
+                weekly: { ...defaultScenes.weekly, ...scenes?.weekly },
+                instant: { ...defaultScenes.instant, ...scenes?.instant },
+            };
             form.work_days = firstEnabled.work_days || "1,2,3,4,5";
             form.near_deadline_days = firstEnabled.near_deadline_days ?? 3;
             form.ai_suggestion = firstEnabled.ai_suggestion ?? true;
@@ -182,12 +191,7 @@ async function handleTest(scene: string) {
 
 function handleReset() {
     form.enabled = false;
-    form.scenes = {
-        morning: { enabled: true, time: "09:00" },
-        afternoon: { enabled: false, time: "14:00" },
-        weekly: { enabled: true, time: "17:00", day: 5 },
-        instant: { enabled: true },
-    };
+    form.scenes = structuredClone(defaultScenes);
     form.work_days = "1,2,3,4,5";
     form.near_deadline_days = 3;
     form.ai_suggestion = true;
@@ -212,7 +216,8 @@ onMounted(() => loadData());
                 <vort-switch v-model:checked="form.enabled" />
             </div>
             <p class="text-xs text-gray-400 -mt-4 ml-1">
-                开启后，系统将按设定时间向勾选项目的成员推送工作项提醒。成员可在个人设置中调整接收偏好。
+                {{ isPagesDemo ? "提醒设置保存在当前浏览器。定时推送由完整部署提供。"
+                    : "开启后，系统将按设定时间向勾选项目的成员推送工作项提醒。成员可在个人设置中调整接收偏好。" }}
             </p>
 
             <!-- Project checkboxes -->
@@ -257,7 +262,7 @@ onMounted(() => loadData());
                             <vort-switch v-model:checked="form.scenes.morning.enabled" size="small" />
                         </div>
                         <vort-button
-                            v-if="form.scenes.morning.enabled"
+                            v-if="!isPagesDemo && form.scenes.morning.enabled"
                             size="small"
                             :loading="testing"
                             @click="handleTest('morning')"
@@ -283,7 +288,7 @@ onMounted(() => loadData());
                             <vort-switch v-model:checked="form.scenes.afternoon.enabled" size="small" />
                         </div>
                         <vort-button
-                            v-if="form.scenes.afternoon.enabled"
+                            v-if="!isPagesDemo && form.scenes.afternoon.enabled"
                             size="small"
                             :loading="testing"
                             @click="handleTest('afternoon')"
@@ -309,7 +314,7 @@ onMounted(() => loadData());
                             <vort-switch v-model:checked="form.scenes.weekly.enabled" size="small" />
                         </div>
                         <vort-button
-                            v-if="form.scenes.weekly.enabled"
+                            v-if="!isPagesDemo && form.scenes.weekly.enabled"
                             size="small"
                             :loading="testing"
                             @click="handleTest('weekly')"

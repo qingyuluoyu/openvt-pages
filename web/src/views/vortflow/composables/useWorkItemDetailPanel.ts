@@ -13,8 +13,8 @@ import type {
 export interface UseWorkItemDetailPanelOptions {
     useApi: Ref<boolean> | boolean;
     syncRecordUpdateToApi: (record: RowItem, patch: any) => Promise<void>;
-    loadItemById: (id: string | undefined, type: WorkItemType | string) => Promise<RowItem | null>;
-    loadChildItems: (parentId: string, type: string, projectId?: string) => Promise<RowItem[]>;
+    loadItemById: (id: string | undefined, type: WorkItemType) => Promise<RowItem | null>;
+    loadChildItems: (parentId: string, type: WorkItemType, projectId?: string) => Promise<RowItem[]>;
     getRowPriority: (record: RowItem, text?: Priority) => Priority;
     getRowPriorityScore: (record: RowItem) => number;
     getRowTags: (record: RowItem, text?: string[]) => string[];

@@ -291,7 +291,7 @@ const pluginDrawerLoading = ref(false);
 const pluginSaving = ref(false);
 const currentPluginName = ref("");
 const configSchema = ref<ConfigField[]>([]);
-const configForm = ref<Record<string, string>>({});
+const configForm = ref<Record<string, string | boolean | number>>({});
 
 async function openPluginConfig(name: string) {
     currentPluginName.value = name;
@@ -633,12 +633,12 @@ onMounted(loadAll);
             <vort-spin :spinning="pluginDrawerLoading">
                 <vort-form v-if="configSchema.length" label-width="140px">
                     <vort-form-item v-for="field in configSchema" :key="field.key" :label="field.label" :required="field.required">
-                        <vort-input-password v-if="field.secret" v-model="configForm[field.key]" :placeholder="field.placeholder" />
-                        <vort-select v-else-if="field.type === 'select' && field.options" v-model="configForm[field.key]" :placeholder="field.placeholder">
+                        <vort-input-password v-if="field.secret" :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')" :placeholder="field.placeholder" />
+                        <vort-select v-else-if="field.type === 'select' && field.options" :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')" :placeholder="field.placeholder">
                             <vort-select-option v-for="opt in field.options" :key="opt.value" :value="opt.value">{{ opt.label }}</vort-select-option>
                         </vort-select>
-                        <VortSwitch v-else-if="field.type === 'boolean'" :checked="configForm[field.key] === true || configForm[field.key] === 'true'" @update:checked="configForm[field.key] = $event" />
-                        <vort-input v-else v-model="configForm[field.key]" :placeholder="field.placeholder" />
+                        <VortSwitch v-else-if="field.type === 'boolean'" :checked="configForm[field.key] === true || configForm[field.key] === 'true'" @update:checked="configForm[field.key] = $event === true" />
+                        <vort-input v-else :model-value="String(configForm[field.key] ?? '')" @update:model-value="configForm[field.key] = String($event ?? '')" :placeholder="field.placeholder" />
                     </vort-form-item>
                 </vort-form>
                 <div v-else class="text-center py-8 text-gray-400 text-sm">该插件暂无可配置项</div>

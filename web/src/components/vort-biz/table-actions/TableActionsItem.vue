@@ -87,7 +87,7 @@ const handleClick = (event: Event) => {
             v-if="actionType === 'button'"
             type="text"
             size="small"
-            :class="['table-actions-item', danger && 'table-actions-item--danger', disabled && 'table-actions-item--disabled']"
+            :class="['table-actions-item', danger && 'table-actions-item--danger', disabled && 'table-actions-item--disabled'].filter(Boolean).join(' ')"
             :disabled="disabled"
             @click="handleClick"
         >

@@ -308,7 +308,7 @@ onMounted(loadData);
                     <template #default="{ row }">
                         <div v-if="row.member_id && memberMap[row.member_id]" class="flex items-center gap-1.5">
                             <Bot :size="14" class="text-purple-500" />
-                            <span class="text-sm">{{ memberMap[row.member_id].name }}</span>
+                            <span class="text-sm">{{ memberMap[row.member_id]?.name }}</span>
                         </div>
                         <span v-else class="text-xs text-gray-400 flex items-center gap-1">
                             <Unlink :size="12" /> 未绑定

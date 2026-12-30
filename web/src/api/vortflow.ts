@@ -363,8 +363,19 @@ export function getVortflowWorkItems(params: {
 
 // ---- Work Item Links ----
 
+interface LinkedWorkItem {
+    id: string;
+    link_id: string;
+    link_type: "story" | "task" | "bug";
+    title: string;
+    state: string;
+    assignee_id?: string;
+    pm_id?: string;
+    developer_id?: string;
+}
+
 export function getVortflowWorkItemLinks(params: { entity_type: string; entity_id: string }) {
-    return request.get("/vortflow/work-item-links", { params });
+    return request.get<unknown, { items: LinkedWorkItem[] }>("/vortflow/work-item-links", { params });
 }
 
 export function createVortflowWorkItemLink(data: { source_type: string; source_id: string; target_type: string; target_id: string }) {

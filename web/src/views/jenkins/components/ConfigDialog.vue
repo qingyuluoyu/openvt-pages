@@ -15,7 +15,7 @@
             <div>
                 <!-- No result yet: show action buttons -->
                 <div v-if="!ai.html.value && !ai.loading.value" class="flex items-center gap-2">
-                    <VortButton v-if="ai.hasCached.value" variant="outline" size="small" @click="showCachedResult">
+                    <VortButton v-if="ai.hasCached.value" variant="default" size="small" @click="showCachedResult">
                         <History :size="14" class="mr-1" /> 查看上次解读
                     </VortButton>
                     <VortButton variant="primary" size="small" @click="startAiInterpret">

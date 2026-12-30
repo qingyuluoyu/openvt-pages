@@ -17,7 +17,7 @@
                     show-search
                     allow-clear
                     class="flex-1"
-                    @change="handleRepoChange"
+                    @change="value => handleRepoChange(typeof value === 'string' ? value : '')"
                 >
                     <vort-select-option v-for="repo in repos" :key="repo.id" :value="repo.id">
                         {{ repo.name }}

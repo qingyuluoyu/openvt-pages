@@ -3,7 +3,6 @@ import { ref, watch } from "vue";
 import { Dialog } from "@openvort/vort-ui";
 import { message } from "@openvort/vort-ui";
 import { createCertDnsProvider, updateCertDnsProvider } from "@/api";
-import { toTypedSchema } from "@vee-validate/zod";
 import * as z from "zod";
 
 const props = defineProps<{
@@ -38,12 +37,10 @@ const form = ref({
     api_secret: "",
 });
 
-const rules = toTypedSchema(
-    z.object({
-        name: z.string().min(1, "请输入名称"),
-        provider_type: z.string().min(1, "请选择类型"),
-    })
-);
+const rules = z.object({
+    name: z.string().min(1, "请输入名称"),
+    provider_type: z.string().min(1, "请选择类型"),
+});
 
 watch(() => props.open, (val) => {
     if (val) {

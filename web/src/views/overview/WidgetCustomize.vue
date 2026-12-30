@@ -62,7 +62,7 @@ function onDrop(index: number, e: DragEvent) {
     if (from === null || from === index) return;
     const arr = localWidgets.value;
     const [item] = arr.splice(from, 1);
-    arr.splice(index, 0, item);
+    if (item) arr.splice(index, 0, item);
     dragIndex.value = null;
     dropIndex.value = null;
 }

@@ -6,6 +6,7 @@ import {
     getBackups, createBackup, deleteBackup,
     getBackupDownloadUrl, getRestoreStreamUrl,
     getSettings, updateSettings,
+    type DatabaseBackup, type UpgradeRelease,
 } from "@/api";
 import { message } from "@openvort/vort-ui";
 import {
@@ -59,7 +60,7 @@ async function handleAutoCheckUpdate(next: unknown) {
 
 // ---- Upgrade tab state ----
 const updateInfo = ref<any>({});
-const releases = ref<any[]>([]);
+const releases = ref<UpgradeRelease[]>([]);
 const loadingUpdate = ref(false);
 const loadingReleases = ref(false);
 
@@ -74,20 +75,20 @@ async function loadUpdateInfo(force = false) {
 async function loadReleases() {
     loadingReleases.value = true;
     try {
-        releases.value = (await getReleases(30)) as any[] || [];
+        releases.value = await getReleases(30) ?? [];
     } catch { /* ignore */ }
     finally { loadingReleases.value = false; }
 }
 
 // ---- Backup tab state ----
-const backups = ref<any[]>([]);
+const backups = ref<DatabaseBackup[]>([]);
 const loadingBackups = ref(false);
 const creatingBackup = ref(false);
 
 async function loadBackups() {
     loadingBackups.value = true;
     try {
-        backups.value = (await getBackups()) as any[] || [];
+        backups.value = await getBackups() ?? [];
     } catch { /* ignore */ }
     finally { loadingBackups.value = false; }
 }
