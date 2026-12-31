@@ -122,7 +122,7 @@ router.beforeEach(async (to, _from, next) => {
     const pluginStore = usePluginStore();
     if (!isLoginPage && !pluginStore.loaded) {
         await pluginStore.fetchExtensions();
-        registerPluginRoutes(pluginStore.extensions);
+        registerPluginRoutes(router, pluginStore.extensions);
 
         const redirectedFrom = to.redirectedFrom?.fullPath;
         if (redirectedFrom && to.name === "exception404") {

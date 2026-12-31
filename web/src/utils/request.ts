@@ -17,31 +17,23 @@ const request = axios.create({
     ...(isPagesDemo ? { adapter: async config => (await import("@/demo/transport")).demoAdapter(config) } : {}),
 });
 
+let resolveCurrentRoutePath: (() => string | undefined) | undefined;
+
+export function setCurrentRoutePathResolver(resolvePath: () => string | undefined): void {
+    resolveCurrentRoutePath = resolvePath;
+}
+
 // One-shot lock so concurrent 401 responses do not trigger multiple
 // logout/redirect cycles (which would also corrupt the redirect query
 // when the second 401 reads a location already mutated by the first).
 let unauthorizedRedirectInFlight = false;
 
-async function redirectToLogin(): Promise<void> {
-    if (unauthorizedRedirectInFlight) return;
+function redirectToLogin(): void {
     unauthorizedRedirectInFlight = true;
 
-    // Prefer vue-router's resolved fullPath: during in-app navigation the
-    // browser URL may still reflect the previous page, while currentRoute
-    // matches the destination the user was trying to reach.
-    // Lazy-load the router instance to avoid a circular import between
-    // request.ts ↔ @/router (router imports stores → stores import api → api imports request).
-    let routerPath: string | undefined;
-    try {
-        const { default: router } = await import("@/router");
-        routerPath = router.currentRoute.value?.fullPath;
-    } catch {
-        routerPath = undefined;
-    }
+    // The address bar also holds the original destination before the first navigation resolves.
     const fallback = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    const current = routerPath || fallback;
-
-    window.location.href = buildLoginHref(current);
+    window.location.href = buildLoginHref(resolveCurrentRoutePath?.() || fallback);
 }
 
 request.interceptors.request.use((config) => {
@@ -63,7 +55,7 @@ request.interceptors.response.use(
             if (!isLoginRequest && !unauthorizedRedirectInFlight) {
                 const userStore = useUserStore();
                 userStore.logout();
-                void redirectToLogin();
+                redirectToLogin();
             }
         } else if (error.response?.status === 403 && detail === "演示账号无操作权限") {
             message.warning("演示账号无操作权限");

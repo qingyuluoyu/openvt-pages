@@ -1,4 +1,4 @@
-import router from "./index";
+import type { Router } from "vue-router";
 import type { PluginExtension } from "@/stores/modules/plugin";
 
 const BUILTIN_PLUGINS = new Set(["vortflow", "vortgit"]);
@@ -8,7 +8,7 @@ const pluginViews: Record<string, () => Promise<any>> = {};
 
 let registered = false;
 
-export function registerPluginRoutes(extensions: PluginExtension[]) {
+export function registerPluginRoutes(router: Router, extensions: PluginExtension[]) {
     if (registered) return;
     registered = true;
 

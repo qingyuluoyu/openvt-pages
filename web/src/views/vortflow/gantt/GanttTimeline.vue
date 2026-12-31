@@ -424,7 +424,7 @@ defineExpose({ scrollToToday: doScrollToToday });
     left: 0;
     bottom: 0;
     width: 8px;
-    //background: linear-gradient(to right, rgba(0, 0, 0, 0.06), transparent);
+    /* background: linear-gradient(to right, rgba(0, 0, 0, 0.06), transparent); */
     pointer-events: none;
     z-index: 20;
 }

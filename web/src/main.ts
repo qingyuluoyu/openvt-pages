@@ -7,10 +7,12 @@ import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
 
 import { createApp } from "vue";
+import { START_LOCATION } from "vue-router";
 import App from "./App.vue";
 import router from "./router";
 import pinia from "./stores";
 import { isPagesDemo } from "@/demo/mode";
+import { setCurrentRoutePathResolver } from "@/utils/request";
 
 dayjs.locale("zh-cn");
 
@@ -40,6 +42,11 @@ window.addEventListener("load", () => {
 });
 
 const app = createApp(App);
+
+setCurrentRoutePathResolver(() => {
+    const route = router.currentRoute.value;
+    return route === START_LOCATION ? undefined : route.fullPath;
+});
 
 async function startApp() {
     if (isPagesDemo) {

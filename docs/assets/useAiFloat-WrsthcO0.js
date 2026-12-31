@@ -1,0 +1,1 @@
+import{e as n}from"./vue-runtime-8iqUZX6m.js";const o=n(""),u=typeof window<"u"?localStorage.getItem("ai-float-corner"):null,a=n(u==="tr");function i(){function t(e){o.value=e}function r(){const e=o.value;return o.value="",e}return{pendingPrompt:o,docked:a,openWithPrompt:t,consumePrompt:r}}export{i as u};

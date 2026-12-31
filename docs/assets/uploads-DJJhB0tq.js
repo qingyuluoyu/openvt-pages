@@ -1,0 +1,1 @@
+import{r as e}from"./index-CRH8yebP.js";import"./vort-ui-CliZEiU2.js";import"./vue-runtime-8iqUZX6m.js";function p(o){const t=new FormData;return t.append("file",o),e.post("/uploads/editor/image",t,{headers:{"Content-Type":"multipart/form-data"},timeout:3e4})}export{p as uploadEditorImage};
