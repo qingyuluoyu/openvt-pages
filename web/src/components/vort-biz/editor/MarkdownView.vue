@@ -2,36 +2,10 @@
 import { isPagesDemo } from "@/demo/mode";
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { marked, type Tokens } from "marked";
-import mermaid from "mermaid";
 import { X, ZoomIn, ZoomOut, RotateCw, RotateCcw, Maximize, Download, ChevronLeft, ChevronRight } from "lucide-vue-next";
 import { getVortTeleportTo } from "@/components/vort-biz/utils/teleport";
 
 let mermaidIdCounter = 0;
-
-mermaid.initialize({
-    startOnLoad: false,
-    theme: "base",
-    themeVariables: {
-        primaryColor: "#e8f4fd",
-        primaryTextColor: "#1a1a1a",
-        primaryBorderColor: "#4a9eda",
-        lineColor: "#666666",
-        secondaryColor: "#f0f7ee",
-        tertiaryColor: "#fef3e2",
-        edgeLabelBackground: "#f7f9fc",
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-        fontSize: "14px",
-    },
-    flowchart: {
-        htmlLabels: true,
-        curve: "basis",
-        padding: 12,
-        nodeSpacing: 50,
-        rankSpacing: 60,
-        useMaxWidth: true,
-    },
-    securityLevel: "loose",
-});
 
 const slugify = (text: string) =>
     text.replace(/<[^>]*>/g, "")
@@ -75,10 +49,12 @@ const html = computed(() => {
 });
 
 const renderMermaid = async () => {
-    if (!contentRef.value) return;
-    const mermaidEls = contentRef.value.querySelectorAll<HTMLElement>("pre.mermaid");
-    if (mermaidEls.length === 0) return;
+    const container = contentRef.value;
+    if (!container?.querySelector("pre.mermaid")) return;
     try {
+        const { default: mermaid } = await import("./mermaid");
+        if (contentRef.value !== container) return;
+        const mermaidEls = container.querySelectorAll<HTMLElement>("pre.mermaid");
         await mermaid.run({ nodes: mermaidEls });
     } catch {
         // silently ignore render errors for malformed diagrams

@@ -18,7 +18,7 @@ import {
 import { message } from "@openvort/vort-ui";
 import { useVortFlowStore } from "@/stores";
 import { useWorkItemCommon } from "./work-item/useWorkItemCommon";
-import * as echarts from "echarts";
+import * as echarts from "@/utils/charts";
 import { isPagesDemo } from "@/demo/mode";
 
 const route = useRoute();

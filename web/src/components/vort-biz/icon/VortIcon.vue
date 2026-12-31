@@ -9,7 +9,7 @@
  * <vort-icon name="im/up" />
  * <vort-icon name="nav/menu" :size="24" color="#ff0000" />
  */
-import { computed, inject, type Component } from "vue";
+import { computed, defineAsyncComponent, type Component } from "vue";
 
 export interface VortIconProps {
     /** 图标名称，对应 assets/icons/ 下的路径，如 'im/up' */
@@ -25,28 +25,11 @@ const props = withDefaults(defineProps<VortIconProps>(), {
     color: "currentColor"
 });
 
-// 从 provide 注入图标集
-const icons = inject<Record<string, { default: Component }>>("vort-icons", {});
+const icons = import.meta.glob<Component>("/src/assets/icons/**/*.svg", { import: "default" });
 
-// 计算当前图标组件
 const iconComponent = computed(() => {
-    // 构建匹配的 key，glob 结果的 key 格式为 /src/assets/icons/xxx.svg
-    const possibleKeys = [`/src/assets/icons/${props.name}.svg`, `./src/assets/icons/${props.name}.svg`, `../../../assets/icons/${props.name}.svg`];
-
-    for (const key of possibleKeys) {
-        if (icons[key]?.default) {
-            return icons[key].default;
-        }
-    }
-
-    // 尝试遍历所有 key 找匹配的
-    for (const [key, value] of Object.entries(icons)) {
-        if (key.endsWith(`/${props.name}.svg`) || key.endsWith(`\\${props.name}.svg`)) {
-            return value.default;
-        }
-    }
-
-    return null;
+    const loadIcon = icons[`/src/assets/icons/${props.name}.svg`];
+    return loadIcon ? defineAsyncComponent(loadIcon) : null;
 });
 
 // 计算样式

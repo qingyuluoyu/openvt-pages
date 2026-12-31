@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted, nextTick } from "vue";
 import { getDashboard } from "@/api";
 import { Bot, Users, Puzzle, Radio, MessageSquare, Activity, Zap, ArrowUpRight } from "lucide-vue-next";
-import * as echarts from "echarts";
+import * as echarts from "@/utils/charts";
 
 const stats = ref({
     agentStatus: "running",

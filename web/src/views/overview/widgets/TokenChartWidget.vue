@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, nextTick } from "vue";
-import * as echarts from "echarts";
+import * as echarts from "@/utils/charts";
 import { PieChart } from "lucide-vue-next";
 
 const props = defineProps<{
